@@ -743,6 +743,11 @@
       "id": "CP4",
       "label": "ARDEC Canal Near 6400 Pivot South of CR 58",
       "parent_location": "CPBE"
+    },
+    "CP3": {
+      "id": "CP3",
+      "label": "Boxelder Creek by ARDEC 2200 after Larimer Ditch",
+      "parent_location": "CPBE"
     }
   },
   "event_types": {

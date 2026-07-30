@@ -187,11 +187,53 @@ def format_config_timestamp(moment: datetime) -> str:
     return f"{moment.strftime('%B')} {moment.day}, {moment.year} at {hour}:{moment.strftime('%M:%S %p')}"
 
 
+def get_catalog_entry_identifier(entry: dict, entry_key: str) -> str:
+    identifier = str(entry.get("id", "")).strip()
+    return identifier or entry_key
+
+
+def format_catalog_display_label(entry: dict, entry_key: str) -> str:
+    label = str(entry["label"]).strip()
+    identifier = get_catalog_entry_identifier(entry, entry_key)
+    if not identifier or identifier.casefold() == label.casefold():
+        return label
+    return f"{label} ({identifier})"
+
+
+def is_lab_blank_location(config: dict, location_key: str) -> bool:
+    location = config["locations"][location_key]
+    return (
+        str(location.get("id", "")).strip().casefold() == "bk"
+        or str(location.get("label", "")).strip().casefold() == "lab blank"
+    )
+
+
+def get_sample_location_keys(config: dict) -> list[str]:
+    return [
+        key
+        for key in config["locations"]
+        if not is_lab_blank_location(config, key)
+    ]
+
+
+def get_active_sample_location_keys(config: dict) -> list[str]:
+    return [
+        key
+        for key in get_active_catalog_keys(config["locations"])
+        if not is_lab_blank_location(config, key)
+    ]
+
+
+def format_location_display_label(config: dict, location_key: str) -> str:
+    return format_catalog_display_label(config["locations"][location_key], location_key)
+
+
 def format_treatment_display_label(config: dict, treatment_key: str) -> str:
-    label = str(config["treatments"][treatment_key]["label"])
+    treatment = config["treatments"][treatment_key]
+    label = str(treatment["label"]).strip()
     if treatment_key == "blank":
         return f"{label} (i.e., IN/OT only)"
-    return label
+    return format_catalog_display_label(treatment, treatment_key)
 
 
 def format_r_vector(values: list[str]) -> str:
@@ -765,7 +807,7 @@ def render_treatment_catalog_editor(config: dict, config_path: Path) -> None:
     st.subheader("Treatments")
     editable_rows, system_rows = make_treatment_editor_rows(config)
     location_options = sorted(
-        config["locations"].keys(),
+        get_sample_location_keys(config),
         key=lambda key: (
             str(config["locations"][key]["label"]).casefold(),
             str(config["locations"][key]["id"]).casefold(),
@@ -1149,7 +1191,7 @@ def render_admin_page(config: dict, config_path: Path) -> None:
         with add_treatment_tab:
             st.caption("Use this when adding a treatment to a location that already exists.")
             location_options = sorted(
-                config["locations"].keys(),
+                get_sample_location_keys(config),
                 key=lambda key: (
                     str(config["locations"][key]["label"]).casefold(),
                     str(config["locations"][key]["id"]).casefold(),
@@ -1160,7 +1202,7 @@ def render_admin_page(config: dict, config_path: Path) -> None:
                 parent_location = st.selectbox(
                     "Parent location (example: Kerbel (K))",
                     options=location_options,
-                    format_func=lambda key: f"{config['locations'][key]['label']} ({key})",
+                    format_func=lambda key: format_location_display_label(config, key),
                 )
                 treatment_id = st.text_input("Treatment ID code (example: CT)")
                 treatment_label = st.text_input(
@@ -1441,7 +1483,7 @@ if "page_redirect" in st.session_state:
 if "admin_authenticated" not in st.session_state:
     st.session_state.admin_authenticated = False
 
-ACTIVE_LOCATION_KEYS = get_active_catalog_keys(CONFIG["locations"])
+ACTIVE_LOCATION_KEYS = get_active_sample_location_keys(CONFIG)
 ACTIVE_TREATMENT_KEYS = [
     key
     for key, value in CONFIG["treatments"].items()
@@ -1493,7 +1535,7 @@ with st.sidebar:
                 options=ACTIVE_LOCATION_KEYS,
                 index=None,
                 placeholder="Choose a location",
-                format_func=lambda key: CONFIG["locations"][key]["label"],
+                format_func=lambda key: format_location_display_label(CONFIG, key),
                 help="Used to build blank IDs like BK-NHC-01-1.",
             )
         elif include_lab_blank:
@@ -1533,10 +1575,12 @@ else:
 
         c1, c2, c3 = st.columns(3)
         with c1:
+            if st.session_state.get("builder_location_key") not in ACTIVE_LOCATION_KEYS:
+                st.session_state.builder_location_key = ACTIVE_LOCATION_KEYS[0]
             location_key = st.selectbox(
                 "Location",
                 options=ACTIVE_LOCATION_KEYS,
-                format_func=lambda key: CONFIG["locations"][key]["label"],
+                format_func=lambda key: format_location_display_label(CONFIG, key),
                 key="builder_location_key",
             )
             location_treatment_keys = get_location_treatment_keys(CONFIG, location_key)

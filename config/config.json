@@ -164,8 +164,6 @@
       "id": "ST1",
       "label": "ST1",
       "parent_location": "K",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "ST",
       "r_label": "ST"
     },
@@ -173,8 +171,6 @@
       "id": "ST2",
       "label": "ST2",
       "parent_location": "K",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "ST",
       "r_label": "ST"
     },
@@ -182,8 +178,6 @@
       "id": "CT1",
       "label": "CT1",
       "parent_location": "K",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "CT",
       "r_label": "CT"
     },
@@ -191,8 +185,6 @@
       "id": "CT2",
       "label": "CT2",
       "parent_location": "K",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "CT",
       "r_label": "CT"
     },
@@ -200,8 +192,6 @@
       "id": "MT1",
       "label": "MT1",
       "parent_location": "K",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "MT",
       "r_label": "MT"
     },
@@ -209,8 +199,6 @@
       "id": "MT2",
       "label": "MT2",
       "parent_location": "K",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "MT",
       "r_label": "MT"
     },
@@ -218,8 +206,6 @@
       "id": "AVST1",
       "label": "AV ST1",
       "parent_location": "AV",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "ST",
       "r_label": "ST"
     },
@@ -227,8 +213,6 @@
       "id": "AVST2",
       "label": "AV ST2",
       "parent_location": "AV",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "ST",
       "r_label": "ST"
     },
@@ -236,8 +220,6 @@
       "id": "AVCT1",
       "label": "AV CT1",
       "parent_location": "AV",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "CT",
       "r_label": "CT"
     },
@@ -245,8 +227,6 @@
       "id": "AVCT2",
       "label": "AV CT2",
       "parent_location": "AV",
-      "aliases": [],
-      "legacy_aliases": [],
       "treatment_group": "CT",
       "r_label": "CT"
     },
@@ -254,8 +234,6 @@
       "id": "RVA",
       "label": "River A",
       "parent_location": "BT",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "River A",
       "active": false
     },
@@ -263,8 +241,6 @@
       "id": "RVB",
       "label": "River B",
       "parent_location": "BT",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "River B",
       "active": false
     },
@@ -272,8 +248,6 @@
       "id": "RVMID",
       "label": "River Middle",
       "parent_location": "BT",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "River Middle",
       "active": false
     },
@@ -281,8 +255,6 @@
       "id": "PZE",
       "label": "Piezometer East",
       "parent_location": "BT",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Piezometer East",
       "active": false
     },
@@ -290,8 +262,6 @@
       "id": "PZW",
       "label": "Piezometer West",
       "parent_location": "BT",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Piezometer West",
       "active": false
     },
@@ -299,8 +269,6 @@
       "id": "TDR",
       "label": "Tile Drainage River",
       "parent_location": "BT",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Tile Drainage River",
       "active": false
     },
@@ -308,8 +276,6 @@
       "id": "TDL",
       "label": "Tile Drainage Lake",
       "parent_location": "BT",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Tile Drainage Lake",
       "active": false
     },
@@ -317,8 +283,6 @@
       "id": "CON",
       "label": "Confluence",
       "parent_location": "HOL",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Confluence",
       "active": false
     },
@@ -326,8 +290,6 @@
       "id": "UP",
       "label": "Upstream of Bridge",
       "parent_location": "HOL",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Upstream of Bridge",
       "active": false
     },
@@ -335,8 +297,6 @@
       "id": "DOWN",
       "label": "Downstream of Bridge",
       "parent_location": "HOL",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Downstream of Bridge",
       "active": false
     },
@@ -344,8 +304,6 @@
       "id": "MID",
       "label": "Middle at Bridge",
       "parent_location": "HOL",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Middle at Bridge",
       "active": false
     },
@@ -353,23 +311,18 @@
       "id": "PZN",
       "label": "Piezometer North",
       "parent_location": "UYM",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Piezometer North"
     },
     "PZS": {
       "id": "PZS",
       "label": "Piezometer South",
       "parent_location": "UYM",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Piezometer South"
     },
     "F1": {
       "id": "F1",
       "label": "F1",
       "parent_location": "FF",
-      "aliases": [],
       "legacy_aliases": [
         "FF1"
       ],
@@ -379,7 +332,6 @@
       "id": "F2",
       "label": "F2",
       "parent_location": "FF",
-      "aliases": [],
       "legacy_aliases": [
         "FF2"
       ],
@@ -389,7 +341,6 @@
       "id": "F3",
       "label": "F3",
       "parent_location": "FF",
-      "aliases": [],
       "legacy_aliases": [
         "FF3"
       ],
@@ -399,7 +350,6 @@
       "id": "F4",
       "label": "F4",
       "parent_location": "FF",
-      "aliases": [],
       "legacy_aliases": [
         "FF4"
       ],
@@ -409,7 +359,6 @@
       "id": "W1",
       "label": "W1",
       "parent_location": "FW",
-      "aliases": [],
       "legacy_aliases": [
         "FW1"
       ],
@@ -420,7 +369,6 @@
       "id": "W2",
       "label": "W2",
       "parent_location": "FW",
-      "aliases": [],
       "legacy_aliases": [
         "FW2"
       ],
@@ -431,8 +379,6 @@
       "id": "T1",
       "label": "T1",
       "parent_location": "COW",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Cowpea Treatment 1",
       "active": false
     },
@@ -440,8 +386,6 @@
       "id": "T2",
       "label": "T2",
       "parent_location": "COW",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Cowpea Treatment 2",
       "active": false
     },
@@ -449,8 +393,6 @@
       "id": "T3",
       "label": "T3",
       "parent_location": "COW",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Cowpea Treatment 3",
       "active": false
     },
@@ -458,8 +400,6 @@
       "id": "T4",
       "label": "T4",
       "parent_location": "COW",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Cowpea Treatment 4",
       "active": false
     },
@@ -467,7 +407,6 @@
       "id": "C1",
       "label": "C1",
       "parent_location": "FC",
-      "aliases": [],
       "legacy_aliases": [
         "FC1"
       ],
@@ -477,7 +416,6 @@
       "id": "C2",
       "label": "C2",
       "parent_location": "FC",
-      "aliases": [],
       "legacy_aliases": [
         "FC2"
       ],
@@ -487,7 +425,6 @@
       "id": "SCISC",
       "label": "Stagecoach ISCO",
       "parent_location": "SC",
-      "aliases": [],
       "legacy_aliases": [
         "SC",
         "SB"
@@ -498,7 +435,6 @@
       "id": "SCI",
       "label": "Stagecoach In",
       "parent_location": "SC",
-      "aliases": [],
       "legacy_aliases": [
         "SB-SCI"
       ],
@@ -508,7 +444,6 @@
       "id": "SCA",
       "label": "Stagecoach Above",
       "parent_location": "SC",
-      "aliases": [],
       "legacy_aliases": [
         "SB-SCA"
       ],
@@ -518,7 +453,6 @@
       "id": "SCO",
       "label": "Stagecoach Dam Outflow",
       "parent_location": "SC",
-      "aliases": [],
       "legacy_aliases": [
         "SB-SCO"
       ],
@@ -528,7 +462,6 @@
       "id": "TR",
       "label": "The Ranch",
       "parent_location": "SC",
-      "aliases": [],
       "legacy_aliases": [
         "SB-TR"
       ],
@@ -538,7 +471,6 @@
       "id": "MOR",
       "label": "Morrison Creek",
       "parent_location": "SC",
-      "aliases": [],
       "legacy_aliases": [
         "SB-MOR"
       ],
@@ -548,80 +480,60 @@
       "id": "ROAD",
       "label": "NHC West (Peters County Road)",
       "parent_location": "NHC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "NHC West (Peters County Road)"
     },
     "CULV": {
       "id": "CULV",
       "label": "NHC East (Ira Culvert)",
       "parent_location": "NHC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "NHC East (Ira Culvert)"
     },
     "BURN": {
       "id": "BURN",
       "label": "NHC Right After Burn Scar",
       "parent_location": "NHC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "NHC Right After Burn Scar"
     },
     "ELVHUN": {
       "id": "ELVHUN",
       "label": "NHC Elvis Hunt Creek",
       "parent_location": "NHC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "NHC Elvis Hunt Creek"
     },
     "ELVYAM": {
       "id": "ELVYAM",
       "label": "Elvis Yampa River Pre-Confluence",
       "parent_location": "NHC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Elvis Yampa River Pre-Confluence"
     },
     "ELVCON": {
       "id": "ELVCON",
       "label": "Elvis Yampa River Post-Confluence",
       "parent_location": "NHC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Elvis Yampa River Post-Confluence"
     },
     "KAR": {
       "id": "KAR",
       "label": "Carrie VLE Ranch Inflow",
       "parent_location": "NHC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Carrie VLE Ranch Inflow"
     },
     "JYN": {
       "id": "JYN",
       "label": "Jay Whaley Ranch Inflow",
       "parent_location": "JY",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Jay Whaley Ranch Inflow"
     },
     "SEEP": {
       "id": "SEEP",
       "label": "Jay Whaley Seepage Face",
       "parent_location": "JY",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Jay Whaley Seepage Face"
     },
     "J": {
       "id": "J",
       "label": "NSC Site J",
       "parent_location": "NSC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "NSC Site J",
       "active": false
     },
@@ -629,8 +541,6 @@
       "id": "G",
       "label": "NSC Site G",
       "parent_location": "NSC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "NSC Site G",
       "active": false
     },
@@ -638,56 +548,42 @@
       "id": "F",
       "label": "NSC Site F",
       "parent_location": "NSC",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "NSC Site F",
       "active": false
     },
     "ANF": {
       "id": "ANF",
       "label": "Arapahoe Natl. Forest",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Arapahoe Natl. Forest",
       "active": false
     },
     "WC": {
       "id": "WC",
       "label": "Willow Creek",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Willow Creek",
       "active": false
     },
     "DP": {
       "id": "DP",
       "label": "Duck Pond",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Duck Pond",
       "active": false
     },
     "CUL": {
       "id": "CUL",
       "label": "Upper willow at @ culvert (swale)",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Upper willow at @ culvert (swale)",
       "active": false
     },
     "FP": {
       "id": "FP",
       "label": "Fish Pond",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Fish Pond",
       "active": false
     },
     "FR2": {
       "id": "FR2",
       "label": "Fire 2",
-      "aliases": [],
-      "legacy_aliases": [],
       "r_label": "Fire 2",
       "active": false
     },
@@ -711,48 +607,57 @@
     },
     "IN1": {
       "id": "IN1",
-      "label": "ARDEC Inflow 1 North",
-      "parent_location": "CPBE"
+      "label": "ARDEC CP_IN1",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP_IN1"
     },
     "IN2": {
       "id": "IN2",
-      "label": "ARDEC Inflow 2 South",
-      "parent_location": "CPBE"
+      "label": "ARDEC CP_IN2",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP_IN2"
     },
     "BEE": {
       "id": "BEE",
-      "label": "ARDEC Bee Pivot Retention Pond",
-      "parent_location": "CPBE"
+      "label": "ARDEC BEE",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC BEE"
     },
     "CP2": {
       "id": "CP2",
-      "label": "ARDEC Boxelder Downstream WWTP",
-      "parent_location": "CPBE"
+      "label": "ARDEC CP2_WWTP",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP2_WWTP"
     },
     "CP1": {
       "id": "CP1",
-      "label": "ARDEC County Rd 58 in Parshall flume",
-      "parent_location": "CPBE"
+      "label": "ARDEC CP1_58Ditch",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP1_58Ditch"
     },
     "CP5": {
       "id": "CP5",
-      "label": "ARDEC Boxelder Confluence at CR 58",
-      "parent_location": "CPBE"
+      "label": "ARDEC CP5_58Bridge",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP5_58Bridge"
     },
     "CP4": {
       "id": "CP4",
-      "label": "ARDEC Canal Near 6400 Pivot South of CR 58",
-      "parent_location": "CPBE"
+      "label": "ARDEC CP4_Baby",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP4_Baby"
     },
     "CP3": {
       "id": "CP3",
       "label": "Boxelder Creek by ARDEC 2200 after Larimer Ditch",
-      "parent_location": "CPBE"
+      "parent_location": "CPBE",
+      "r_label": "Boxelder Creek by ARDEC 2200 after Larimer Ditch"
     },
     "CP6": {
       "id": "CP6",
-      "label": "ARDEC Weber Field Baby Sampler",
-      "parent_location": "CPBE"
+      "label": "ARDEC CP6_Flume",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP6_Flume"
     }
   },
   "event_types": {

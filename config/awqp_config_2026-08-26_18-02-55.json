@@ -1,0 +1,911 @@
+{
+  "locations": {
+    "A2": {
+      "id": "A2",
+      "label": "ARDEC 2200"
+    },
+    "K": {
+      "id": "K",
+      "label": "Kerbel",
+      "legacy_aliases": [
+        "KBI",
+        "INF"
+      ]
+    },
+    "UYM": {
+      "id": "UYM",
+      "label": "Upper Yampa"
+    },
+    "LG": {
+      "id": "LG",
+      "label": "Legacy"
+    },
+    "AV": {
+      "id": "AV",
+      "label": "AVRC Star"
+    },
+    "COW": {
+      "id": "COW",
+      "label": "AVRC Cowpea",
+      "active": false
+    },
+    "BAR": {
+      "id": "BAR",
+      "label": "Barley",
+      "active": false
+    },
+    "BT": {
+      "id": "BT",
+      "label": "Berthoud",
+      "active": false
+    },
+    "HOL": {
+      "id": "HOL",
+      "label": "Big Hollow",
+      "allow_blank_treatment": false,
+      "active": false
+    },
+    "BOL": {
+      "id": "BOL",
+      "label": "Boulder Lake",
+      "active": false
+    },
+    "GU": {
+      "id": "GU",
+      "label": "Gunnison",
+      "active": false
+    },
+    "MOL": {
+      "id": "MOL",
+      "label": "Molina",
+      "active": false
+    },
+    "FNT": {
+      "id": "FNT",
+      "label": "Fruita NT"
+    },
+    "FW": {
+      "id": "FW",
+      "label": "Fruita W",
+      "active": false
+    },
+    "FB": {
+      "id": "FB",
+      "label": "Fruita B",
+      "legacy_aliases": [
+        "FBR",
+        "F_BR",
+        "F-BR",
+        "F-B",
+        "BR"
+      ],
+      "active": false
+    },
+    "FF": {
+      "id": "FF",
+      "label": "Fruita F"
+    },
+    "FC": {
+      "id": "FC",
+      "label": "Fruita C"
+    },
+    "FA": {
+      "id": "FA",
+      "label": "Fruita A",
+      "legacy_aliases": [
+        "FALF",
+        "F-ALF",
+        "ALF"
+      ]
+    },
+    "SC": {
+      "id": "SC",
+      "label": "Stagecoach",
+      "allow_blank_treatment": false
+    },
+    "NHC": {
+      "id": "NHC",
+      "label": "North Hunt Creek",
+      "allow_blank_treatment": false
+    },
+    "JY": {
+      "id": "JY",
+      "label": "Jay Whaley Ranch",
+      "allow_blank_treatment": false
+    },
+    "YTWO": {
+      "id": "YTWO",
+      "label": "Yampa 2",
+      "legacy_aliases": [
+        "Y2"
+      ]
+    },
+    "YJ": {
+      "id": "YJ",
+      "label": "Yellow Jacket",
+      "active": false
+    },
+    "BK": {
+      "id": "BK",
+      "label": "Lab Blank"
+    },
+    "ASC": {
+      "id": "ASC",
+      "label": "ARDEC South - Conv",
+      "active": false
+    },
+    "ASO": {
+      "id": "ASO",
+      "label": "ARDEC South - Org",
+      "active": false
+    },
+    "NSC": {
+      "id": "NSC",
+      "label": "North Sand Creek",
+      "active": false
+    },
+    "TY": {
+      "id": "TY",
+      "label": "Knott Livestock"
+    },
+    "CPBE": {
+      "id": "CPBE",
+      "label": "CEAP Boxelder",
+      "allow_blank_treatment": false
+    }
+  },
+  "treatments": {
+    "blank": {
+      "id": "",
+      "label": "No treatment",
+      "aliases": [],
+      "legacy_aliases": [],
+      "infer_parent_from_alias": false,
+      "r_label": ""
+    },
+    "ST1": {
+      "id": "ST1",
+      "label": "ST1",
+      "parent_location": "K",
+      "treatment_group": "ST",
+      "r_label": "ST"
+    },
+    "ST2": {
+      "id": "ST2",
+      "label": "ST2",
+      "parent_location": "K",
+      "treatment_group": "ST",
+      "r_label": "ST"
+    },
+    "CT1": {
+      "id": "CT1",
+      "label": "CT1",
+      "parent_location": "K",
+      "treatment_group": "CT",
+      "r_label": "CT"
+    },
+    "CT2": {
+      "id": "CT2",
+      "label": "CT2",
+      "parent_location": "K",
+      "treatment_group": "CT",
+      "r_label": "CT"
+    },
+    "MT1": {
+      "id": "MT1",
+      "label": "MT1",
+      "parent_location": "K",
+      "treatment_group": "MT",
+      "r_label": "MT"
+    },
+    "MT2": {
+      "id": "MT2",
+      "label": "MT2",
+      "parent_location": "K",
+      "treatment_group": "MT",
+      "r_label": "MT"
+    },
+    "AVST1": {
+      "id": "AVST1",
+      "label": "AV ST1",
+      "parent_location": "AV",
+      "treatment_group": "ST",
+      "r_label": "ST"
+    },
+    "AVST2": {
+      "id": "AVST2",
+      "label": "AV ST2",
+      "parent_location": "AV",
+      "treatment_group": "ST",
+      "r_label": "ST"
+    },
+    "AVCT1": {
+      "id": "AVCT1",
+      "label": "AV CT1",
+      "parent_location": "AV",
+      "treatment_group": "CT",
+      "r_label": "CT"
+    },
+    "AVCT2": {
+      "id": "AVCT2",
+      "label": "AV CT2",
+      "parent_location": "AV",
+      "treatment_group": "CT",
+      "r_label": "CT"
+    },
+    "RVA": {
+      "id": "RVA",
+      "label": "River A",
+      "parent_location": "BT",
+      "r_label": "River A",
+      "active": false
+    },
+    "RVB": {
+      "id": "RVB",
+      "label": "River B",
+      "parent_location": "BT",
+      "r_label": "River B",
+      "active": false
+    },
+    "RVMID": {
+      "id": "RVMID",
+      "label": "River Middle",
+      "parent_location": "BT",
+      "r_label": "River Middle",
+      "active": false
+    },
+    "PZE": {
+      "id": "PZE",
+      "label": "Piezometer East",
+      "parent_location": "BT",
+      "r_label": "Piezometer East",
+      "active": false
+    },
+    "PZW": {
+      "id": "PZW",
+      "label": "Piezometer West",
+      "parent_location": "BT",
+      "r_label": "Piezometer West",
+      "active": false
+    },
+    "TDR": {
+      "id": "TDR",
+      "label": "Tile Drainage River",
+      "parent_location": "BT",
+      "r_label": "Tile Drainage River",
+      "active": false
+    },
+    "TDL": {
+      "id": "TDL",
+      "label": "Tile Drainage Lake",
+      "parent_location": "BT",
+      "r_label": "Tile Drainage Lake",
+      "active": false
+    },
+    "CON": {
+      "id": "CON",
+      "label": "Confluence",
+      "parent_location": "HOL",
+      "r_label": "Confluence",
+      "active": false
+    },
+    "UP": {
+      "id": "UP",
+      "label": "Upstream of Bridge",
+      "parent_location": "HOL",
+      "r_label": "Upstream of Bridge",
+      "active": false
+    },
+    "DOWN": {
+      "id": "DOWN",
+      "label": "Downstream of Bridge",
+      "parent_location": "HOL",
+      "r_label": "Downstream of Bridge",
+      "active": false
+    },
+    "MID": {
+      "id": "MID",
+      "label": "Middle at Bridge",
+      "parent_location": "HOL",
+      "r_label": "Middle at Bridge",
+      "active": false
+    },
+    "PZN": {
+      "id": "PZN",
+      "label": "Piezometer North",
+      "parent_location": "UYM",
+      "r_label": "Piezometer North"
+    },
+    "PZS": {
+      "id": "PZS",
+      "label": "Piezometer South",
+      "parent_location": "UYM",
+      "r_label": "Piezometer South"
+    },
+    "F1": {
+      "id": "F1",
+      "label": "F1",
+      "parent_location": "FF",
+      "legacy_aliases": [
+        "FF1"
+      ],
+      "r_label": "Fertilizer Treatment 1"
+    },
+    "F2": {
+      "id": "F2",
+      "label": "F2",
+      "parent_location": "FF",
+      "legacy_aliases": [
+        "FF2"
+      ],
+      "r_label": "Fertilizer Treatment 2"
+    },
+    "F3": {
+      "id": "F3",
+      "label": "F3",
+      "parent_location": "FF",
+      "legacy_aliases": [
+        "FF3"
+      ],
+      "r_label": "Fertilizer Treatment 3"
+    },
+    "F4": {
+      "id": "F4",
+      "label": "F4",
+      "parent_location": "FF",
+      "legacy_aliases": [
+        "FF4"
+      ],
+      "r_label": "Fertilizer Treatment 4"
+    },
+    "W1": {
+      "id": "W1",
+      "label": "W1",
+      "parent_location": "FW",
+      "legacy_aliases": [
+        "FW1"
+      ],
+      "r_label": "W1",
+      "active": false
+    },
+    "W2": {
+      "id": "W2",
+      "label": "W2",
+      "parent_location": "FW",
+      "legacy_aliases": [
+        "FW2"
+      ],
+      "r_label": "W2",
+      "active": false
+    },
+    "T1": {
+      "id": "T1",
+      "label": "T1",
+      "parent_location": "COW",
+      "r_label": "Cowpea Treatment 1",
+      "active": false
+    },
+    "T2": {
+      "id": "T2",
+      "label": "T2",
+      "parent_location": "COW",
+      "r_label": "Cowpea Treatment 2",
+      "active": false
+    },
+    "T3": {
+      "id": "T3",
+      "label": "T3",
+      "parent_location": "COW",
+      "r_label": "Cowpea Treatment 3",
+      "active": false
+    },
+    "T4": {
+      "id": "T4",
+      "label": "T4",
+      "parent_location": "COW",
+      "r_label": "Cowpea Treatment 4",
+      "active": false
+    },
+    "C1": {
+      "id": "C1",
+      "label": "C1",
+      "parent_location": "FC",
+      "legacy_aliases": [
+        "FC1"
+      ],
+      "r_label": "C1"
+    },
+    "C2": {
+      "id": "C2",
+      "label": "C2",
+      "parent_location": "FC",
+      "legacy_aliases": [
+        "FC2"
+      ],
+      "r_label": "C2"
+    },
+    "SCISC": {
+      "id": "SCISC",
+      "label": "Stagecoach ISCO",
+      "parent_location": "SC",
+      "legacy_aliases": [
+        "SC",
+        "SB"
+      ],
+      "r_label": "Stagecoach ISCO"
+    },
+    "SCI": {
+      "id": "SCI",
+      "label": "Stagecoach In",
+      "parent_location": "SC",
+      "legacy_aliases": [
+        "SB-SCI"
+      ],
+      "r_label": "Stagecoach In"
+    },
+    "SCA": {
+      "id": "SCA",
+      "label": "Stagecoach Above",
+      "parent_location": "SC",
+      "legacy_aliases": [
+        "SB-SCA"
+      ],
+      "r_label": "Stagecoach Above"
+    },
+    "SCO": {
+      "id": "SCO",
+      "label": "Stagecoach Dam Outflow",
+      "parent_location": "SC",
+      "legacy_aliases": [
+        "SB-SCO"
+      ],
+      "r_label": "Stagecoach Dam Outflow"
+    },
+    "TR": {
+      "id": "TR",
+      "label": "The Ranch",
+      "parent_location": "SC",
+      "legacy_aliases": [
+        "SB-TR"
+      ],
+      "r_label": "The Ranch"
+    },
+    "MOR": {
+      "id": "MOR",
+      "label": "Morrison Creek",
+      "parent_location": "SC",
+      "legacy_aliases": [
+        "SB-MOR"
+      ],
+      "r_label": "Morrison Creek"
+    },
+    "ROAD": {
+      "id": "ROAD",
+      "label": "NHC West (Peters County Road)",
+      "parent_location": "NHC",
+      "r_label": "NHC West (Peters County Road)"
+    },
+    "CULV": {
+      "id": "CULV",
+      "label": "NHC East (Ira Culvert)",
+      "parent_location": "NHC",
+      "r_label": "NHC East (Ira Culvert)"
+    },
+    "BURN": {
+      "id": "BURN",
+      "label": "NHC Right After Burn Scar",
+      "parent_location": "NHC",
+      "r_label": "NHC Right After Burn Scar"
+    },
+    "ELVHUN": {
+      "id": "ELVHUN",
+      "label": "NHC Elvis Hunt Creek",
+      "parent_location": "NHC",
+      "r_label": "NHC Elvis Hunt Creek",
+      "legacy_aliases": [
+        "ELV"
+      ]
+    },
+    "ELVYAM": {
+      "id": "ELVYAM",
+      "label": "Elvis Yampa River Pre-Confluence",
+      "parent_location": "NHC",
+      "r_label": "Elvis Yampa River Pre-Confluence"
+    },
+    "ELVCON": {
+      "id": "ELVCON",
+      "label": "Elvis Yampa River Post-Confluence",
+      "parent_location": "NHC",
+      "r_label": "Elvis Yampa River Post-Confluence"
+    },
+    "KAR": {
+      "id": "KAR",
+      "label": "Carrie VLE Ranch Inflow",
+      "parent_location": "NHC",
+      "r_label": "Carrie VLE Ranch Inflow"
+    },
+    "JYN": {
+      "id": "JYN",
+      "label": "Jay Whaley Ranch Inflow",
+      "parent_location": "JY",
+      "r_label": "Jay Whaley Ranch Inflow"
+    },
+    "SEEP": {
+      "id": "SEEP",
+      "label": "Jay Whaley Seepage Face",
+      "parent_location": "JY",
+      "r_label": "Jay Whaley Seepage Face"
+    },
+    "J": {
+      "id": "J",
+      "label": "NSC Site J",
+      "parent_location": "NSC",
+      "r_label": "NSC Site J",
+      "active": false
+    },
+    "G": {
+      "id": "G",
+      "label": "NSC Site G",
+      "parent_location": "NSC",
+      "r_label": "NSC Site G",
+      "active": false
+    },
+    "F": {
+      "id": "F",
+      "label": "NSC Site F",
+      "parent_location": "NSC",
+      "r_label": "NSC Site F",
+      "active": false
+    },
+    "ANF": {
+      "id": "ANF",
+      "label": "Arapahoe Natl. Forest",
+      "r_label": "Arapahoe Natl. Forest",
+      "active": false
+    },
+    "WC": {
+      "id": "WC",
+      "label": "Willow Creek",
+      "r_label": "Willow Creek",
+      "active": false
+    },
+    "DP": {
+      "id": "DP",
+      "label": "Duck Pond",
+      "r_label": "Duck Pond",
+      "active": false
+    },
+    "CUL": {
+      "id": "CUL",
+      "label": "Upper willow at @ culvert (swale)",
+      "r_label": "Upper willow at @ culvert (swale)",
+      "active": false
+    },
+    "FP": {
+      "id": "FP",
+      "label": "Fish Pond",
+      "r_label": "Fish Pond",
+      "active": false
+    },
+    "FR2": {
+      "id": "FR2",
+      "label": "Fire 2",
+      "r_label": "Fire 2",
+      "active": false
+    },
+    "OAK": {
+      "id": "OAK",
+      "label": "Ty at Oak Creek",
+      "parent_location": "TY",
+      "r_label": "Oak Creek"
+    },
+    "TROUT": {
+      "id": "TROUT",
+      "label": "Ty at Trout Creek Out",
+      "parent_location": "TY",
+      "r_label": "Trout Creek Out"
+    },
+    "UPPER": {
+      "id": "UPPER",
+      "label": "Ty at Trout Creek Upper",
+      "parent_location": "TY",
+      "r_label": "Trout Creek Upper"
+    },
+    "IN1": {
+      "id": "IN1",
+      "label": "ARDEC CP_IN1",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP_IN1"
+    },
+    "IN2": {
+      "id": "IN2",
+      "label": "ARDEC CP_IN2",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP_IN2"
+    },
+    "BEE": {
+      "id": "BEE",
+      "label": "ARDEC BEE",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC BEE"
+    },
+    "CP2": {
+      "id": "CP2",
+      "label": "ARDEC CP2_WWTP",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP2_WWTP"
+    },
+    "CP1": {
+      "id": "CP1",
+      "label": "ARDEC CP1_58Ditch",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP1_58Ditch"
+    },
+    "CP5": {
+      "id": "CP5",
+      "label": "ARDEC CP5_58Bridge",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP5_58Bridge"
+    },
+    "CP4": {
+      "id": "CP4",
+      "label": "ARDEC CP4_Baby",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP4_Baby"
+    },
+    "CP3": {
+      "id": "CP3",
+      "label": "Boxelder Creek by ARDEC 2200 after Larimer Ditch",
+      "parent_location": "CPBE",
+      "r_label": "Boxelder Creek by ARDEC 2200 after Larimer Ditch"
+    },
+    "CP6": {
+      "id": "CP6",
+      "label": "ARDEC CP6_Flume",
+      "parent_location": "CPBE",
+      "r_label": "ARDEC CP6_Flume"
+    }
+  },
+  "event_types": {
+    "blank": {
+      "id": "",
+      "label": "Point"
+    },
+    "IN": {
+      "id": "IN",
+      "label": "Inflow"
+    },
+    "OT": {
+      "id": "OT",
+      "label": "Outflow"
+    }
+  },
+  "sample_methods": {
+    "ISC": {
+      "id": "ISC",
+      "label": "ISCO"
+    },
+    "LC": {
+      "id": "LC",
+      "label": "Low-Cost Sampler"
+    },
+    "GB": {
+      "id": "GB",
+      "label": "Grab Sample"
+    },
+    "GBH": {
+      "id": "GBH",
+      "label": "Hourly Grab"
+    }
+  },
+  "duplicates": {
+    "blank": {
+      "id": "",
+      "label": "Not a field duplicate"
+    },
+    "D": {
+      "id": "D",
+      "label": "Field duplicate (D)"
+    },
+    "Z": {
+      "id": "Z",
+      "label": "Field duplicate (Z)"
+    }
+  },
+  "event_numbers": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "SX"
+  ],
+  "analytes": {
+    "1": {
+      "id": "1",
+      "label": "NO3/NO2 / OP / TDS",
+      "analysis": "NO3/NO2/OP*/TDS",
+      "analyses_code": "A,B,G",
+      "preserved": "No",
+      "volume_ml": 500,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": false,
+      "include_in_blank": true
+    },
+    "2": {
+      "id": "2",
+      "label": "TKN / TP",
+      "analysis": "TKN/TP",
+      "analyses_code": "C,D",
+      "preserved": "Sulfuric",
+      "volume_ml": 250,
+      "comment": "",
+      "label_suffix": "Sulfuric",
+      "exclude_from_als": false,
+      "include_in_blank": true
+    },
+    "3": {
+      "id": "3",
+      "label": "Selenium",
+      "analysis": "Selenium",
+      "analyses_code": "F",
+      "preserved": "Nitric",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "Nitric",
+      "exclude_from_als": false,
+      "include_in_blank": false
+    },
+    "4": {
+      "id": "4",
+      "label": "TSS",
+      "analysis": "TSS",
+      "analyses_code": "E",
+      "preserved": "No",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": true,
+      "include_in_blank": false
+    },
+    "6": {
+      "id": "6",
+      "label": "E.coli",
+      "analysis": "E.coli",
+      "analyses_code": "",
+      "preserved": "No",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": false,
+      "include_in_blank": false
+    },
+    "7": {
+      "id": "7",
+      "label": "Pest",
+      "analysis": "Pest",
+      "analyses_code": "",
+      "preserved": "No",
+      "volume_ml": 250,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": false,
+      "include_in_blank": false
+    },
+    "8": {
+      "id": "8",
+      "label": "Gama",
+      "analysis": "Gama",
+      "analyses_code": "",
+      "preserved": "No",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": false,
+      "include_in_blank": false
+    },
+    "9": {
+      "id": "9",
+      "label": "Anion",
+      "analysis": "Anion",
+      "analyses_code": "",
+      "preserved": "No",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": false,
+      "include_in_blank": false
+    },
+    "10": {
+      "id": "10",
+      "label": "Heavy Metals",
+      "analysis": "Heavy Metal",
+      "analyses_code": "H",
+      "preserved": "Nitric",
+      "volume_ml": 125,
+      "comment": "See COC for Specific Metals",
+      "label_suffix": "Nitric",
+      "exclude_from_als": false,
+      "include_in_blank": true
+    },
+    "11": {
+      "id": "11",
+      "label": "TOC",
+      "analysis": "TOC",
+      "analyses_code": "",
+      "preserved": "No",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": false,
+      "include_in_blank": false
+    },
+    "12": {
+      "id": "12",
+      "label": "Chlorophyll A",
+      "analysis": "Chlorophyll A",
+      "analyses_code": "",
+      "preserved": "No",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": false,
+      "include_in_blank": false
+    },
+    "13": {
+      "id": "13",
+      "label": "pH",
+      "analysis": "pH",
+      "analyses_code": "",
+      "preserved": "No",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": true,
+      "include_in_blank": false
+    },
+    "14": {
+      "id": "14",
+      "label": "Electrical Conductivity",
+      "analysis": "Electrical Conductivity",
+      "analyses_code": "",
+      "preserved": "No",
+      "volume_ml": 125,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": true,
+      "include_in_blank": false
+    },
+    "15": {
+      "id": "1",
+      "label": "NO3/NO2 / OP / TDS / TSS",
+      "analysis": "NO3/NO2/OP*/TDS/TSS",
+      "analyses_code": "A,B,G,E",
+      "preserved": "No",
+      "volume_ml": 500,
+      "comment": "",
+      "label_suffix": "",
+      "exclude_from_als": false,
+      "include_in_blank": true
+    }
+  },
+  "default_analytes": [
+    "1",
+    "2",
+    "4"
+  ]
+}

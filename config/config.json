@@ -115,7 +115,10 @@
     },
     "YTWO": {
       "id": "YTWO",
-      "label": "Yampa 2"
+      "label": "Yampa 2",
+      "legacy_aliases": [
+        "Y2"
+      ]
     },
     "YJ": {
       "id": "YJ",
@@ -498,7 +501,10 @@
       "id": "ELVHUN",
       "label": "NHC Elvis Hunt Creek",
       "parent_location": "NHC",
-      "r_label": "NHC Elvis Hunt Creek"
+      "r_label": "NHC Elvis Hunt Creek",
+      "legacy_aliases": [
+        "ELV"
+      ]
     },
     "ELVYAM": {
       "id": "ELVYAM",

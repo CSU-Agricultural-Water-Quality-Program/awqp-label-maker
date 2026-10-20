@@ -27,8 +27,7 @@
     "COW": {
       "id": "COW",
       "label": "AVRC Cowpea",
-      "active": false,
-      "allow_blank_treatment": false
+      "active": false
     },
     "BAR": {
       "id": "BAR",

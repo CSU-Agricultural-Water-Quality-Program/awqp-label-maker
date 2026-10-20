@@ -9,6 +9,7 @@ import re
 import zipfile
 from collections import defaultdict
 from collections.abc import Mapping
+from copy import deepcopy
 from datetime import date, datetime
 from pathlib import Path
 
@@ -46,6 +47,7 @@ from utils.label_builder import (
 )
 from utils.table_appender import append_uploaded_tables
 from utils.word_labels import avery_5520_docx_bytes
+from utils.github_catalog import CatalogError, GitHubCatalog, GitHubSettings
 
 
 st.set_page_config(
@@ -64,7 +66,6 @@ SHAREPOINT_CONFIG_PATH = (
     r"D:\OneDrive - Colostate\AWQP_Sharepoint\Water_Quality_Project\Research\Edge of "
     r"Field Monitoring and Data\AWQP Label Maker Tool\config.json"
 )
-CONFIG = st.session_state.get("custom_config") or load_config(CONFIG_PATH)
 AWQP_HOME_URL = "https://agsci.colostate.edu/waterquality/"
 AWQP_LOGO_URL = (
     "https://agsci.colostate.edu/waterquality/wp-content/uploads/sites/160/2024/05/"
@@ -524,6 +525,10 @@ def repository_config_source_label(filename: str, path: Path) -> str:
 
 
 def active_config_source_label() -> str:
+    if "custom_config" not in st.session_state and GITHUB_SETTINGS is not None:
+        revision = st.session_state.catalog_revision
+        suffix = " (unpublished draft)" if "catalog_draft" in st.session_state else ""
+        return f"Published shared catalog `{revision.sha[:12]}`{suffix}"
     return st.session_state.get(
         "custom_config_source",
         repository_config_source_label(CONFIG_PATH.name, CONFIG_PATH),
@@ -555,17 +560,128 @@ def repository_config_label(filename: str) -> str:
 
 
 def use_session_config(config_data: dict, source: str) -> None:
+    st.session_state.pop("catalog_draft", None)
     st.session_state.custom_config = config_data
     st.session_state.custom_config_source = source
     st.session_state.admin_export_needed = False
     reset_builder_for_config_change()
 
 
-def use_default_config() -> None:
+def use_default_config() -> bool:
+    latest = None
+    if GITHUB_SETTINGS is not None:
+        try:
+            latest = GitHubCatalog(GITHUB_SETTINGS).load()
+        except CatalogError as exc:
+            st.error(str(exc))
+            return False
+    st.session_state.pop("catalog_revision", None)
+    st.session_state.pop("catalog_draft", None)
     st.session_state.pop("custom_config", None)
     st.session_state.pop("custom_config_source", None)
     st.session_state.admin_export_needed = False
     reset_builder_for_config_change()
+    if latest is not None:
+        st.session_state.catalog_revision = latest
+    return True
+
+
+def initialize_catalog() -> dict:
+    if GITHUB_SETTINGS is not None:
+        if "catalog_revision" not in st.session_state:
+            try:
+                st.session_state.catalog_revision = GitHubCatalog(GITHUB_SETTINGS).load()
+            except CatalogError as exc:
+                st.error(str(exc))
+                st.info("The shared catalog is unavailable. Retry after checking the connection or ask a maintainer for help.")
+                st.button("Retry loading shared catalog")
+                st.stop()
+        baseline = st.session_state.catalog_revision.config
+    else:
+        baseline = load_config(CONFIG_PATH)
+    return deepcopy(st.session_state.get("custom_config", st.session_state.get("catalog_draft", baseline)))
+
+
+def save_editor_catalog(config_path: Path, config: dict) -> None:
+    """Save a private draft in shared mode; retain file saves when publishing is disabled."""
+    if not st.session_state.get("admin_authenticated", False):
+        raise CatalogError("Unlock Label Editor before saving catalog edits.")
+    if st.session_state.get("sample_plan", {}).get("groups"):
+        raise CatalogError("Finish or clear the current batch before editing its catalog.")
+    if "custom_config" in st.session_state:
+        st.session_state.custom_config = deepcopy(config)
+    elif GITHUB_SETTINGS is not None:
+        st.session_state.catalog_draft = deepcopy(config)
+    else:
+        save_config(config_path, config)
+    mark_config_export_needed()
+
+
+def editor_save_guidance() -> str:
+    if "custom_config" in st.session_state:
+        return " Saved only to this session's custom catalog. Download a backup if needed."
+    if GITHUB_SETTINGS is not None:
+        return " Draft saved for this session. Use Publish changes to share it with all users."
+    return " Download the timestamped config export for manual GitHub / SharePoint handoff."
+
+
+def render_catalog_publishing() -> None:
+    if GITHUB_SETTINGS is None:
+        st.info("Shared publishing is not configured. Catalog changes still require manual export and handoff.")
+        return
+    st.caption(f"Shared destination: {GITHUB_SETTINGS.owner}/{GITHUB_SETTINGS.repository}, branch {GITHUB_SETTINGS.branch}.")
+    if "custom_config" in st.session_state:
+        st.warning("Historical and uploaded catalogs cannot be published. Load the latest shared catalog before making shared edits.")
+        return
+    if "catalog_draft" not in st.session_state:
+        st.info("Save your edits as a draft below, then publish them here for all users.")
+        return
+    base = st.session_state.catalog_revision
+    draft = st.session_state.catalog_draft
+    changes = []
+    for section in ("locations", "treatments"):
+        for key, entry in draft[section].items():
+            if entry != base.config[section].get(key):
+                action = "Added" if key not in base.config[section] else "Updated"
+                changes.append(f"{action} {section[:-1]}: {entry['label']} ({entry['id']})")
+    if not changes:
+        st.info("The saved draft matches the published catalog.")
+        return
+    st.warning("Saved draft changes are private to this session until published.")
+    with st.expander("Review saved changes", expanded=True):
+        for change in changes:
+            st.write(change)
+        field_labels = {"id": "ID", "label": "Display name", "parent_location": "Parent location",
+                        "active": "Active", "allow_blank_treatment": "Allow no treatment",
+                        "aliases": "Aliases", "legacy_aliases": "Legacy aliases", "legacy_labels": "Legacy names",
+                        "r_label": "R label", "treatment_group": "Treatment group"}
+        review_rows = []
+        for section in ("locations", "treatments"):
+            for key, entry in draft[section].items():
+                previous = base.config[section].get(key, {})
+                for attribute in sorted(set(previous) | set(entry)):
+                    if previous.get(attribute) != entry.get(attribute):
+                        review_rows.append({"Entry": entry["label"], "Field": field_labels.get(attribute, attribute),
+                                            "Previous": str(previous.get(attribute, "")), "New": str(entry.get(attribute, ""))})
+        st.dataframe(pd.DataFrame(review_rows), hide_index=True, width="stretch")
+    summary = st.text_input("Change summary", max_chars=200, key="catalog_change_summary",
+                            placeholder="Example: Add the new sampling location")
+    if st.button("Publish changes", type="primary", disabled=not summary.strip(), key="publish_catalog"):
+        # Recheck authorization at the write boundary, not only when rendering the editor.
+        if not st.session_state.get("admin_authenticated", False) or st.session_state.get("sample_plan", {}).get("groups"):
+            st.error("Unlock the editor and finish or clear the current batch before publishing.")
+            return
+        try:
+            published = GitHubCatalog(GITHUB_SETTINGS).publish(draft, base, summary)
+        except CatalogError as exc:
+            st.error(str(exc))
+            st.caption("Your saved draft is retained. Download a backup before loading the latest catalog.")
+        else:
+            st.session_state.catalog_revision = published
+            st.session_state.pop("catalog_draft", None)
+            st.session_state.admin_export_needed = False
+            set_flash_message("success", "Catalog published to GitHub. New sessions will use this version; existing sessions can load the latest catalog.")
+            st.rerun()
 
 
 def validate_uploaded_catalog(config_data: object) -> list[str]:
@@ -606,8 +722,20 @@ def validate_uploaded_catalog(config_data: object) -> list[str]:
 def render_config_version_selector() -> None:
     with st.expander("Choose config version"):
         st.caption(
-            "Choose the catalog for this browser session. The Label Builder, Label Editor, and R dictionary export all use the active session config."
+            "Catalogs stay fixed for this session. Load the latest shared catalog to receive published changes. "
+            "The Label Builder, Label Editor, and R dictionary export use the same session catalog."
         )
+        has_work = bool(st.session_state.get("sample_plan", {}).get("groups")) or "catalog_draft" in st.session_state
+        discard_allowed = False
+        if has_work:
+            discard_allowed = st.checkbox("Discard current batch and saved draft when switching catalogs", key="discard_catalog_work")
+            st.caption("Download any outputs or draft backup you need before switching.")
+        switch_disabled = has_work and not discard_allowed
+        if GITHUB_SETTINGS is not None:
+            st.caption(f"Active catalog: {active_config_source_label()}")
+            if st.button("Load latest shared catalog", disabled=switch_disabled, key="load_latest_catalog"):
+                if use_default_config():
+                    st.rerun()
         repo_configs = repository_config_paths()
         selected_repo_config = st.selectbox(
             "Repository config",
@@ -615,10 +743,11 @@ def render_config_version_selector() -> None:
             format_func=repository_config_label,
             key="repository_config_selection",
         )
-        if st.button("Use selected repository config", key="use_repository_config"):
+        if st.button("Use selected repository config", key="use_repository_config", disabled=switch_disabled):
             if selected_repo_config == CONFIG_PATH.name:
-                use_default_config()
-                st.rerun()
+                if use_default_config():
+                    st.rerun()
+                return
             try:
                 repository_config = load_config(repo_configs[selected_repo_config])
             except Exception as exc:
@@ -654,11 +783,12 @@ def render_config_version_selector() -> None:
             "Use uploaded config",
             type="primary",
             key="use_custom_config",
+            disabled=switch_disabled,
         )
         use_saved_config = local_config_col.button(
             "Use current default",
             key="use_saved_config",
-            disabled="custom_config" not in st.session_state,
+            disabled=switch_disabled or "custom_config" not in st.session_state,
         )
 
         if use_custom_config:
@@ -687,8 +817,8 @@ def render_config_version_selector() -> None:
                         st.rerun()
 
         if use_saved_config:
-            use_default_config()
-            st.rerun()
+            if use_default_config():
+                st.rerun()
 
 
 def apply_treatment_row(target_config: dict, row: dict[str, object]) -> None:
@@ -790,8 +920,7 @@ def render_location_catalog_editor(config: dict, config_path: Path) -> None:
             apply_location_row(config, row)
         deactivate_child_treatments_for_inactive_locations(config)
 
-        save_config(config_path, config)
-        mark_config_export_needed()
+        save_editor_catalog(config_path, config)
         cascade_message = ""
         if deactivated_treatment_keys:
             cascade_message = (
@@ -803,7 +932,7 @@ def render_location_catalog_editor(config: dict, config_path: Path) -> None:
             "success",
             "Locations table changes saved."
             + cascade_message
-            + " Download the timestamped config export, commit/push it to GitHub, and replace the SharePoint copy.",
+            + editor_save_guidance(),
         )
         st.rerun()
 
@@ -890,11 +1019,10 @@ def render_treatment_catalog_editor(config: dict, config_path: Path) -> None:
         for row in proposed_rows:
             apply_treatment_row(config, row)
 
-        save_config(config_path, config)
-        mark_config_export_needed()
+        save_editor_catalog(config_path, config)
         set_flash_message(
             "success",
-            "Treatments table changes saved. Download the timestamped config export, commit/push it to GitHub, and replace the SharePoint copy.",
+            "Treatments table changes saved." + editor_save_guidance(),
         )
         st.rerun()
 
@@ -1000,7 +1128,7 @@ def render_admin_page(config: dict, config_path: Path) -> None:
         file_name=export_file_name,
         mime="application/json",
         type="primary" if st.session_state.get("admin_export_needed", False) else "secondary",
-        help="Use this to back up the current catalog, commit it to GitHub, and upload it to SharePoint.",
+        help="Download an optional backup of the active catalog, including any saved draft edits.",
         on_click=mark_config_exported,
     )
     if auth_cols[2].button("How To"):
@@ -1016,10 +1144,14 @@ def render_admin_page(config: dict, config_path: Path) -> None:
 
     render_flash_message()
 
-    if st.session_state.get("admin_export_needed", False):
-        st.warning(
-            "Catalog changes were saved in this session. Download the timestamped config export, commit/push it to GitHub, and replace the SharePoint copy."
-        )
+    if st.session_state.get("sample_plan", {}).get("groups"):
+        st.warning("Finish or clear the current batch in Label Builder before editing or publishing a catalog. This preserves the batch's sample IDs.")
+        return
+
+    render_catalog_publishing()
+
+    if GITHUB_SETTINGS is None and st.session_state.get("admin_export_needed", False):
+        st.warning("Catalog changes saved." + editor_save_guidance())
 
     st.info(
         "The Label Editor uses the same active config as the rest of this browser session. "
@@ -1028,14 +1160,14 @@ def render_admin_page(config: dict, config_path: Path) -> None:
     )
     st.caption(f"Active session config: {active_config_source_label()}")
 
-    with st.expander("GitHub / SharePoint handoff"):
+    with st.expander("Catalog backups and publishing"):
         st.markdown(
             f"""
-            - After finishing edits, download the timestamped config export.
-            - Commit and push that exported file into the repo history.
-            - Place the same file back into SharePoint.
-            - SharePoint destination: `{SHAREPOINT_CONFIG_PATH}`
-            - Saving editor changes writes the active session catalog into the local working file `config/config.json`; the exported timestamped file is the one users should archive and distribute.
+            - When shared publishing is configured, save your edits as a draft, review them above, enter a change summary, and click **Publish changes**.
+            - Downloads are optional backups; downloading does not publish or discard your draft.
+            - Without shared publishing, maintainers must manually update `config/config.json` in GitHub after exporting.
+            - Historical and uploaded catalogs are session-only and cannot be published directly.
+            - SharePoint backups remain manual: `{SHAREPOINT_CONFIG_PATH}`.
             """
         )
 
@@ -1181,18 +1313,17 @@ def render_admin_page(config: dict, config_path: Path) -> None:
                                 active=treatment_active,
                             )
 
-                        save_config(config_path, candidate_config)
-                        mark_config_export_needed()
+                        save_editor_catalog(config_path, candidate_config)
                         treatment_count = len(treatment_rows)
                         if treatment_count:
                             set_flash_message(
                                 "success",
-                                f"Location `{location_label.strip()}` added as `{entry_key}` with {treatment_count} treatment(s). Download the timestamped config export, commit/push it to GitHub, and replace the SharePoint copy.",
+                                f"Location `{location_label.strip()}` added as `{entry_key}` with {treatment_count} treatment(s)." + editor_save_guidance(),
                             )
                         else:
                             set_flash_message(
                                 "success",
-                                f"Location `{location_label.strip()}` added as `{entry_key}`. Download the timestamped config export, commit/push it to GitHub, and replace the SharePoint copy.",
+                                f"Location `{location_label.strip()}` added as `{entry_key}`." + editor_save_guidance(),
                             )
                         st.rerun()
 
@@ -1260,11 +1391,10 @@ def render_admin_page(config: dict, config_path: Path) -> None:
                         treatment_group=treatment_group,
                         active=active,
                     )
-                    save_config(config_path, config)
-                    mark_config_export_needed()
+                    save_editor_catalog(config_path, config)
                     set_flash_message(
                         "success",
-                        f"Treatment `{treatment_label.strip()}` added as `{entry_key}` for `{config['locations'][parent_location]['label']}`. Download the timestamped config export, commit/push it to GitHub, and replace the SharePoint copy.",
+                        f"Treatment `{treatment_label.strip()}` added as `{entry_key}` for `{config['locations'][parent_location]['label']}`." + editor_save_guidance(),
                     )
                     st.rerun()
 
@@ -1350,10 +1480,9 @@ def render_guide() -> None:
                - add a new entry
                - edit existing labels
                - download updated ALS R dictionaries
-            6. After saving catalog changes, download the new timestamped config export.
-            7. Commit and push that export into GitHub.
-            8. Place the same export back into SharePoint at:
-               `D:\OneDrive - Colostate\AWQP_Sharepoint\Water_Quality_Project\Research\Edge of Field Monitoring and Data\AWQP Label Maker Tool\config.json`
+            6. When shared publishing is configured, review your saved draft, enter a change summary, and click **Publish changes**.
+            7. New sessions receive the published catalog. Existing sessions can use **Load latest shared catalog** in the sidebar after finishing their batch.
+            8. Downloads are optional backups when shared publishing is enabled. Otherwise, export and manually update `config/config.json` in GitHub and the SharePoint backup.
 
             **What each section does**
             - `New Entry`: add a new location with treatments, or add a treatment to an existing location.
@@ -1401,10 +1530,11 @@ def render_guide() -> None:
             - `No treatment`: the blank treatment option for sites that do not use explicit treatment IDs.
 
             **Important behavior**
-            - The runtime app defaults to `config/config.json`.
+            - Shared mode reads `config/config.json` from the configured GitHub branch. Without it, the app reads the local repository copy.
+            - Each shared session keeps its starting catalog until explicitly refreshed. Finish or clear a batch before editing its catalog.
             - Users may temporarily select a timestamped repository snapshot or upload another config from the sidebar for the current browser session.
             - Timestamped `awqp_config_...json` files are for upload, download, Git history, and SharePoint handoff.
-            - The app does not currently write directly to SharePoint or GitHub.
+            - Shared publishing writes directly to GitHub after validation and a revision check. SharePoint backups are manual.
             """
         )
 
@@ -1479,6 +1609,18 @@ def render_season_list_builder() -> None:
     )
 
 
+try:
+    try:
+        github_secrets = st.secrets.to_dict()
+    except FileNotFoundError:
+        github_secrets = {}
+    GITHUB_SETTINGS = GitHubSettings.from_secrets(github_secrets)
+except CatalogError as exc:
+    st.error(str(exc))
+    st.stop()
+
+CONFIG = initialize_catalog()
+
 if "sample_plan" not in st.session_state:
     st.session_state.sample_plan = empty_plan()
 if "page" not in st.session_state:
@@ -1519,6 +1661,10 @@ with st.sidebar:
         "Ansley.Brown@colostate.edu"
     )
     st.divider()
+    if GITHUB_SETTINGS is not None:
+        st.caption(f"Catalog: {active_config_source_label()}")
+        if "catalog_draft" in st.session_state and "custom_config" not in st.session_state:
+            st.warning("This session is using an unpublished catalog draft.")
     page = st.radio(
         "Pages",
         options=["Label Builder", "Season List Builder", "Label Editor", "Guide"],

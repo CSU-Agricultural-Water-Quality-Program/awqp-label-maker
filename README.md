@@ -98,7 +98,12 @@ All domain-specific definitions are stored in `config/config.json`, including:
 - Sample methods
 - Duplicate flags
 
-`config/config.json` is always the live app's current recommended default. Timestamped JSON files
+`config/config.json` is the recommended default. With GitHub publishing enabled, the app reads
+it directly from the configured GitHub branch and pins that revision for each browser session.
+The editor saves private drafts; **Publish changes** validates and commits a draft for all users.
+Existing sessions can **Load latest shared catalog** after finishing their batch. Revision checks
+prevent a stale editor from overwriting a newer catalog. Without GitHub publishing, the app
+continues to use the local repository file and manual export workflow. Timestamped JSON files
 in `config/` are legacy snapshots that users may select from the sidebar when they need to
 reproduce labels from an older catalog. Sidebar selections and uploaded configs apply only to the
 current browser session and do not replace the default file.
@@ -113,6 +118,12 @@ Internal catalog keys remain stable so treatment parent relationships are preser
 This design allows easy updates without modifying application code while keeping the user-facing interface readable and consistent.
 
 The app also includes a `Label Editor` page for managing locations, assigning treatments to parent locations, correcting typos, and marking old entries inactive from the UI. Inactive entries are hidden from standard user dropdowns but remain visible in the editor and in the generated R compatibility dictionaries. The page is protected by a single shared password supplied through Streamlit secrets using either `admin_password` or `AWQP_ADMIN_PASSWORD`, or through the `AWQP_ADMIN_PASSWORD` environment variable.
+
+For permanent shared GUI edits, follow [GitHub catalog setup](docs/github-catalog-setup.md).
+An organization-owned GitHub App authenticates on the server using Streamlit Secrets;
+staff do not need API keys, local configuration, or GitHub accounts. The safe template
+is [.streamlit/secrets.example.toml](.streamlit/secrets.example.toml). Never commit real
+credentials. Historical and uploaded catalogs stay session-only and cannot be published.
 
 ---
 

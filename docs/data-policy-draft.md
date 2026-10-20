@@ -41,6 +41,7 @@ Rules:
 
 - A location may have `aliases` and `legacy_aliases`.
 - A treatment may have `aliases` and `legacy_aliases`.
+- Former display names may be retained in `legacy_labels`, shown as read-only `Legacy Names` in the editor. These names are reference metadata, not sample-ID parser tokens.
 - A treatment alias may imply both the canonical treatment and its parent location.
 - Inactive entries may remain in the catalog for compatibility, but are hidden from new label generation.
 
@@ -54,6 +55,7 @@ For locations:
 - `label`
 - `aliases`
 - `legacy_aliases`
+- `legacy_labels`
 - `allow_blank_treatment`
 - `active`
 
@@ -64,6 +66,7 @@ For treatments:
 - `parent_location`
 - `aliases`
 - `legacy_aliases`
+- `legacy_labels`
 - `treatment_group`
 - `r_label`
 - `active`
@@ -98,7 +101,8 @@ These are the active locations currently represented in [config/config.json](C:/
 | `FF` | `Fruita F` | Explicit child treatments. |
 | `SC` | `Stagecoach` | Explicit child treatments only; blank disabled. |
 | `NHC` | `North Hunt Creek` | Explicit child treatments only; blank disabled. |
-| `JY` | `Jay Whaley Ranch` | Explicit child treatments only; blank disabled. |
+| `BCR` | `Bear Creek Ranch` | Explicit child treatments only; blank disabled. Former code `JY` retained as a legacy alias. |
+| `TC` | `Trout Creek` | Former code `TY` retained as a legacy alias. |
 | `YTWO` | `Yampa 2` | Standalone location for now. |
 | `YJ` | `Yellow Jacket` | No explicit child treatments currently. |
 | `BK` | `Lab Blank` | Special sample class. |
@@ -229,17 +233,28 @@ These are the active locations currently represented in [config/config.json](C:/
   - `ROAD` / `NHC West (Peters County Road)`
   - `CULV` / `NHC East (Ira Culvert)`
   - `BURN` / `NHC Right After Burn Scar`
-  - `ELVHUN` / `NHC Elvis Hunt Creek`
-  - `ELVYAM` / `Elvis Yampa River Pre-Confluence`
-  - `ELVCON` / `Elvis Yampa River Post-Confluence`
-  - `KAR` / `Carrie VLE Ranch Inflow`
+  - `ELVHUN` / `NHC Phippsburg Hunt Creek`
+  - `ELVYAM` / `Phippsburg Yampa River Pre-Confluence`
+  - `ELVCON` / `Phippsburg Yampa River Post-Confluence`
+  - `KAR` / `Karey Vielle Ranch Inflow`
 
-### Jay Whaley Ranch
+### Bear Creek Ranch
 
-- Parent location: `JY`
+- Canonical location ID: `BCR`; internal parent-location key: `JY`.
+- Legacy location ID: `JY`.
 - Canonical treatments:
-  - `JYN` / `Jay Whaley Ranch Inflow`
-  - `SEEP` / `Jay Whaley Seepage Face`
+  - `JYN` / `Bear Creek Ranch Inflow`
+  - `SEEP` / `Bear Creek Seepage Face`
+
+### Trout Creek
+
+- Canonical location ID: `TC`; internal parent-location key: `TY`.
+- Legacy location ID: `TY`.
+- Canonical treatments:
+  - `OAK` / `Oak Creek`
+  - `TROUT` / `Trout Creek Out`
+  - `UPPER` / `Trout Creek Upper`
+- Former Knott Livestock, Ty, and treatment names are retained in `legacy_labels`.
 
 ### Yampa 2
 
@@ -311,7 +326,7 @@ These items were open earlier and are now settled in the current implementation:
 - active catalog format is JSON, not YAML
 - Stagecoach ISCO token is `SCISC`
 - `Yampa 2` location token is `YTWO`
-- `Jay Whaley Ranch Inflow` treatment token is `JYN`
+- `Bear Creek Ranch Inflow` treatment token remains `JYN`; the former Jay Whaley name is retained in `legacy_labels`
 - `North Sand Creek` is removed from the active canonical catalog
 - `ARDEC South - Conv` and `ARDEC South - Org` are removed from the active canonical catalog
 - `ARDEC` remains numeric-free for now

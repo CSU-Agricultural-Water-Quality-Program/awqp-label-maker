@@ -109,8 +109,14 @@
       "allow_blank_treatment": false
     },
     "JY": {
-      "id": "JY",
-      "label": "Jay Whaley Ranch",
+      "id": "BCR",
+      "label": "Bear Creek Ranch",
+      "legacy_aliases": [
+        "JY"
+      ],
+      "legacy_labels": [
+        "Jay Whaley Ranch"
+      ],
       "allow_blank_treatment": false
     },
     "YTWO": {
@@ -145,8 +151,15 @@
       "active": false
     },
     "TY": {
-      "id": "TY",
-      "label": "Knott Livestock"
+      "id": "TC",
+      "label": "Trout Creek",
+      "legacy_aliases": [
+        "TY"
+      ],
+      "legacy_labels": [
+        "Knott Livestock",
+        "Ty"
+      ]
     },
     "CPBE": {
       "id": "CPBE",
@@ -499,42 +512,60 @@
     },
     "ELVHUN": {
       "id": "ELVHUN",
-      "label": "NHC Elvis Hunt Creek",
+      "label": "NHC Phippsburg Hunt Creek",
       "parent_location": "NHC",
-      "r_label": "NHC Elvis Hunt Creek",
+      "r_label": "NHC Phippsburg Hunt Creek",
+      "legacy_labels": [
+        "NHC Elvis Hunt Creek"
+      ],
       "legacy_aliases": [
         "ELV"
       ]
     },
     "ELVYAM": {
       "id": "ELVYAM",
-      "label": "Elvis Yampa River Pre-Confluence",
+      "label": "Phippsburg Yampa River Pre-Confluence",
       "parent_location": "NHC",
-      "r_label": "Elvis Yampa River Pre-Confluence"
+      "r_label": "Phippsburg Yampa River Pre-Confluence",
+      "legacy_labels": [
+        "Elvis Yampa River Pre-Confluence"
+      ]
     },
     "ELVCON": {
       "id": "ELVCON",
-      "label": "Elvis Yampa River Post-Confluence",
+      "label": "Phippsburg Yampa River Post-Confluence",
       "parent_location": "NHC",
-      "r_label": "Elvis Yampa River Post-Confluence"
+      "r_label": "Phippsburg Yampa River Post-Confluence",
+      "legacy_labels": [
+        "Elvis Yampa River Post-Confluence"
+      ]
     },
     "KAR": {
       "id": "KAR",
-      "label": "Carrie VLE Ranch Inflow",
+      "label": "Karey Vielle Ranch Inflow",
       "parent_location": "NHC",
-      "r_label": "Carrie VLE Ranch Inflow"
+      "r_label": "Karey Vielle Ranch Inflow",
+      "legacy_labels": [
+        "Carrie VLE Ranch Inflow"
+      ]
     },
     "JYN": {
       "id": "JYN",
-      "label": "Jay Whaley Ranch Inflow",
+      "label": "Bear Creek Ranch Inflow",
       "parent_location": "JY",
-      "r_label": "Jay Whaley Ranch Inflow"
+      "r_label": "Bear Creek Ranch Inflow",
+      "legacy_labels": [
+        "Jay Whaley Ranch Inflow"
+      ]
     },
     "SEEP": {
       "id": "SEEP",
-      "label": "Jay Whaley Seepage Face",
+      "label": "Bear Creek Seepage Face",
       "parent_location": "JY",
-      "r_label": "Jay Whaley Seepage Face"
+      "r_label": "Bear Creek Seepage Face",
+      "legacy_labels": [
+        "Jay Whaley Seepage Face"
+      ]
     },
     "J": {
       "id": "J",
@@ -595,21 +626,30 @@
     },
     "OAK": {
       "id": "OAK",
-      "label": "Ty at Oak Creek",
+      "label": "Oak Creek",
       "parent_location": "TY",
-      "r_label": "Oak Creek"
+      "r_label": "Oak Creek",
+      "legacy_labels": [
+        "Ty at Oak Creek"
+      ]
     },
     "TROUT": {
       "id": "TROUT",
-      "label": "Ty at Trout Creek Out",
+      "label": "Trout Creek Out",
       "parent_location": "TY",
-      "r_label": "Trout Creek Out"
+      "r_label": "Trout Creek Out",
+      "legacy_labels": [
+        "Ty at Trout Creek Out"
+      ]
     },
     "UPPER": {
       "id": "UPPER",
-      "label": "Ty at Trout Creek Upper",
+      "label": "Trout Creek Upper",
       "parent_location": "TY",
-      "r_label": "Trout Creek Upper"
+      "r_label": "Trout Creek Upper",
+      "legacy_labels": [
+        "Ty at Trout Creek Upper"
+      ]
     },
     "IN1": {
       "id": "IN1",

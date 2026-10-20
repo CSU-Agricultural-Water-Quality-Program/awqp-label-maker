@@ -355,6 +355,7 @@ def make_location_editor_rows(config: dict) -> list[dict[str, object]]:
             "Label": entry["label"],
             "Aliases": serialize_list_field(get_entry_list_field(entry, "aliases")),
             "Legacy Aliases": serialize_list_field(get_entry_list_field(entry, "legacy_aliases")),
+            "Legacy Names": serialize_list_field(get_entry_list_field(entry, "legacy_labels")),
             "Allow Blank": entry.get("allow_blank_treatment", True),
             "Active": is_catalog_entry_active(entry),
         }
@@ -383,6 +384,7 @@ def make_treatment_editor_rows(config: dict) -> tuple[list[dict[str, object]], l
             "R Label": get_treatment_r_label(entry),
             "Aliases": serialize_list_field(get_entry_list_field(entry, "aliases")),
             "Legacy Aliases": serialize_list_field(get_entry_list_field(entry, "legacy_aliases")),
+            "Legacy Names": serialize_list_field(get_entry_list_field(entry, "legacy_labels")),
             "Active": is_catalog_entry_active(entry),
         }
         if key == "blank":
@@ -731,13 +733,16 @@ def render_location_catalog_editor(config: dict, config_path: Path) -> None:
         pd.DataFrame(make_location_editor_rows(config)),
         width="stretch",
         hide_index=True,
-        disabled=["Key"],
+        disabled=["Key", "Legacy Names"],
         column_config={
             "Key": st.column_config.TextColumn("Key"),
             "ID": st.column_config.TextColumn("ID"),
             "Label": st.column_config.TextColumn("Label"),
             "Aliases": st.column_config.TextColumn("Aliases"),
             "Legacy Aliases": st.column_config.TextColumn("Legacy Aliases"),
+            "Legacy Names": st.column_config.TextColumn(
+                "Legacy Names", help="Former display names retained for historical reference."
+            ),
             "Allow Blank": st.column_config.CheckboxColumn("Allow No treatment"),
             "Active": st.column_config.CheckboxColumn("Active"),
         },
@@ -818,7 +823,7 @@ def render_treatment_catalog_editor(config: dict, config_path: Path) -> None:
         pd.DataFrame(editable_rows),
         width="stretch",
         hide_index=True,
-        disabled=["Key"],
+        disabled=["Key", "Legacy Names"],
         column_config={
             "Key": st.column_config.TextColumn("Key"),
             "Parent Location": st.column_config.SelectboxColumn(
@@ -831,6 +836,9 @@ def render_treatment_catalog_editor(config: dict, config_path: Path) -> None:
             "R Label": st.column_config.TextColumn("R Label"),
             "Aliases": st.column_config.TextColumn("Aliases"),
             "Legacy Aliases": st.column_config.TextColumn("Legacy Aliases"),
+            "Legacy Names": st.column_config.TextColumn(
+                "Legacy Names", help="Former display names retained for historical reference."
+            ),
             "Active": st.column_config.CheckboxColumn("Active"),
         },
         key="treatments_catalog_editor",
@@ -1386,6 +1394,7 @@ def render_guide() -> None:
             - `Parent location`: the location that a treatment belongs to.
             - `Aliases`: alternate current tokens that should still match the same entry.
             - `Legacy aliases`: older tokens kept only so historic data can still be interpreted.
+            - `Legacy Names`: former display names retained for reference; these are not sample-ID tokens or new label names.
             - `Active`: whether the entry appears in normal builder workflows. Inactive entries stay in the catalog for history and R compatibility.
             - `Treatment group`: an optional analysis grouping, such as `CT`, `ST`, or `MT`.
             - `R label`: the label exported into the ALS Data Cleaning Tool dictionaries.

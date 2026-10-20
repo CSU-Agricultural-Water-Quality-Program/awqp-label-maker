@@ -91,16 +91,24 @@ All domain-specific definitions are stored in `config/config.json`, including:
 - Canonical locations and IDs
 - Canonical treatments, IDs, and parent-location relationships
 - Legacy aliases used for backward-compatible R parsing
+- Former display names stored in `legacy_labels` and shown as read-only `Legacy Names` in the editor
 - Optional treatment grouping metadata for the ALS Data Cleaning Tool export
+- Analyte codes and ALS requirements
+- Event types
+- Sample methods
+- Duplicate flags
 
 `config/config.json` is always the live app's current recommended default. Timestamped JSON files
 in `config/` are legacy snapshots that users may select from the sidebar when they need to
 reproduce labels from an older catalog. Sidebar selections and uploaded configs apply only to the
 current browser session and do not replace the default file.
-- Analyte codes and ALS requirements
-- Event types
-- Sample methods
-- Duplicate flags
+
+The October 2026 catalog uses Bear Creek Ranch (`BCR`, formerly `JY`), Trout Creek (`TC`, formerly `TY`),
+and Phippsburg names for the renamed North Hunt Creek treatments. Karey Vielle's
+name is corrected. Former names remain in `legacy_labels`; former sample-ID codes
+remain in `legacy_aliases` for the generated R dictionaries. Historical names are
+reference metadata and are not emitted as new display names or parser tokens.
+Internal catalog keys remain stable so treatment parent relationships are preserved.
 
 This design allows easy updates without modifying application code while keeping the user-facing interface readable and consistent.
 

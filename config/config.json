@@ -109,13 +109,15 @@
       "allow_blank_treatment": false
     },
     "JY": {
-      "id": "BCR",
-      "label": "Bear Creek Ranch",
+      "id": "BRR",
+      "label": "Bear River Ranch",
       "legacy_aliases": [
-        "JY"
+        "JY",
+        "BCR"
       ],
       "legacy_labels": [
-        "Jay Whaley Ranch"
+        "Jay Whaley Ranch",
+        "Bear Creek Ranch"
       ],
       "allow_blank_treatment": false
     },
@@ -551,20 +553,22 @@
     },
     "JYN": {
       "id": "JYN",
-      "label": "Bear Creek Ranch Inflow",
+      "label": "Bear River Ranch Inflow",
       "parent_location": "JY",
-      "r_label": "Bear Creek Ranch Inflow",
+      "r_label": "Bear River Ranch Inflow",
       "legacy_labels": [
-        "Jay Whaley Ranch Inflow"
+        "Jay Whaley Ranch Inflow",
+        "Bear Creek Ranch Inflow"
       ]
     },
     "SEEP": {
       "id": "SEEP",
-      "label": "Bear Creek Seepage Face",
+      "label": "Bear River Seepage Face",
       "parent_location": "JY",
-      "r_label": "Bear Creek Seepage Face",
+      "r_label": "Bear River Seepage Face",
       "legacy_labels": [
-        "Jay Whaley Seepage Face"
+        "Jay Whaley Seepage Face",
+        "Bear Creek Seepage Face"
       ]
     },
     "J": {

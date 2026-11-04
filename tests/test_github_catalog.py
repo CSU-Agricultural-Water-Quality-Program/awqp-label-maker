@@ -16,6 +16,7 @@ from utils.github_catalog import (
     CatalogConflict, CatalogError, CatalogRevision, GitHubCatalog, GitHubSettings,
     validate_catalog, validate_publication,
 )
+from utils.r_dictionaries import R_DICTIONARY_PATH, build_als_r_dictionaries_text, catalog_json_text, git_blob_sha
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +60,11 @@ class GitHubCatalogTests(unittest.TestCase):
     def contents_response(self, config=None, sha="starting-sha"):
         data = json.dumps(config or self.catalog).encode()
         return Response({"sha": sha, "content": base64.b64encode(data).decode()})
+
+    def publication_responses(self, *, final_status=200):
+        return [Response({"object": {"sha": "branch-tip"}}), self.contents_response(),
+                Response({"tree": {"sha": "existing-tree"}}), Response({"sha": "new-tree"}, 201),
+                Response({"sha": "new-commit"}, 201), Response({"object": {"sha": "new-commit"}}, final_status)]
 
     def test_disabled_and_incomplete_settings(self):
         self.assertIsNone(GitHubSettings.from_secrets({}))
@@ -104,27 +110,34 @@ class GitHubCatalogTests(unittest.TestCase):
 
     def test_load_publish_and_token_reuse(self):
         session = FakeSession(*self.auth_responses(), self.contents_response(),
-                              Response({"content": {"sha": "new-sha"}, "commit": {"html_url": "https://github.com/test/commit/1"}}, 200))
+                              *self.publication_responses())
         client = GitHubCatalog(self.settings, session)
         original = client.load()
         draft = deepcopy(original.config)
         draft["locations"]["NEW"] = {"id": "NEW", "label": "New test site"}
         published = client.publish(draft, original, "Add test site")
-        self.assertEqual(published.sha, "new-sha")
+        self.assertEqual(published.sha, git_blob_sha(catalog_json_text(draft)))
         self.assertNotIn("NEW", original.config["locations"])
-        self.assertEqual(len(session.calls), 4)
+        self.assertEqual(len(session.calls), 9)
         claims = jwt.decode(session.calls[0][2]["headers"]["Authorization"].split()[1],
                             self.key.public_key(), algorithms=["RS256"])
         self.assertEqual(claims["iss"], "client-id")
         self.assertLessEqual(claims["exp"] - claims["iat"], 600)
         self.assertEqual(session.calls[1][2]["json"], {"repositories": ["labels"], "permissions": {"contents": "write"}})
         self.assertEqual(session.calls[2][2]["params"], {"ref": "main"})
+        self.assertEqual(session.calls[4][2]["params"], {"ref": "branch-tip"})
+        tree_options = session.calls[6][2]["json"]
+        self.assertEqual(tree_options["base_tree"], "existing-tree")
+        files = {item["path"]: item["content"] for item in tree_options["tree"]}
+        self.assertEqual(set(files), {"config/config.json", R_DICTIONARY_PATH})
+        self.assertEqual(json.loads(files["config/config.json"]), draft)
+        self.assertEqual(files[R_DICTIONARY_PATH], build_als_r_dictionaries_text(draft, catalog_sha=published.sha))
+        self.assertIn(published.sha, files[R_DICTIONARY_PATH])
+        self.assertEqual(session.calls[7][2]["json"]["parents"], ["branch-tip"])
         method, url, options = session.calls[-1]
-        self.assertEqual(method, "PUT")
-        self.assertTrue(url.endswith("/contents/config/config.json"))
-        self.assertEqual(options["json"]["sha"], "starting-sha")
-        self.assertEqual(options["json"]["branch"], "main")
-        self.assertEqual(json.loads(base64.b64decode(options["json"]["content"])), draft)
+        self.assertEqual(method, "PATCH")
+        self.assertTrue(url.endswith("/git/refs/heads/main"))
+        self.assertEqual(options["json"], {"sha": "new-commit", "force": False})
         self.assertFalse(options["allow_redirects"])
         self.assertEqual(options["timeout"], (5, 20))
 
@@ -138,7 +151,8 @@ class GitHubCatalogTests(unittest.TestCase):
         self.assertEqual(len(session.calls), 6)
 
     def test_stale_publication_retains_draft_and_starting_sha(self):
-        session = FakeSession(*self.auth_responses(), Response({"message": "sensitive body"}, 409))
+        session = FakeSession(*self.auth_responses(), Response({"object": {"sha": "branch-tip"}}),
+                              self.contents_response(sha="another-editors-sha"))
         client = GitHubCatalog(self.settings, session)
         draft = deepcopy(self.catalog)
         draft["locations"]["NEW"] = {"id": "NEW", "label": "New site"}
@@ -146,7 +160,31 @@ class GitHubCatalogTests(unittest.TestCase):
         with self.assertRaises(CatalogConflict):
             client.publish(draft, CatalogRevision(self.catalog, "old-sha"), "Add site")
         self.assertEqual(draft, before)
-        self.assertEqual(session.calls[-1][2]["json"]["sha"], "old-sha")
+        self.assertEqual(session.calls[-1][2]["params"], {"ref": "branch-tip"})
+        self.assertFalse(any(method in ("PATCH", "PUT") or url.endswith("/git/trees") for method, url, _ in session.calls))
+
+    def test_concurrent_branch_advance_rejects_atomic_publication(self):
+        session = FakeSession(*self.auth_responses(), *self.publication_responses(final_status=409))
+        draft = deepcopy(self.catalog)
+        draft["locations"]["NEW"] = {"id": "NEW", "label": "New site"}
+        with self.assertRaises(CatalogConflict):
+            GitHubCatalog(self.settings, session).publish(draft, CatalogRevision(self.catalog, "starting-sha"), "Add site")
+        self.assertEqual(session.calls[-1][2]["json"], {"sha": "new-commit", "force": False})
+        self.assertEqual(session.calls[-2][2]["json"]["parents"], ["branch-tip"])
+
+    def test_failed_tree_creation_never_updates_branch(self):
+        responses = self.publication_responses()[:3] + [Response({"message": "private response"}, 500)]
+        session = FakeSession(*self.auth_responses(), *responses)
+        with self.assertRaises(CatalogError):
+            GitHubCatalog(self.settings, session).publish(self.catalog, CatalogRevision(self.catalog, "starting-sha"), "Refresh export")
+        self.assertFalse(any(method == "PATCH" for method, _, _ in session.calls))
+
+    def test_failed_commit_creation_never_updates_branch(self):
+        responses = self.publication_responses()[:4] + [Response({}, 403)]
+        session = FakeSession(*self.auth_responses(), *responses)
+        with self.assertRaises(CatalogError):
+            GitHubCatalog(self.settings, session).publish(self.catalog, CatalogRevision(self.catalog, "starting-sha"), "Refresh export")
+        self.assertFalse(any(method == "PATCH" for method, _, _ in session.calls))
 
     def test_api_errors_and_network_failures_are_sanitized(self):
         for status in (401, 403, 404, 422, 500, 302):

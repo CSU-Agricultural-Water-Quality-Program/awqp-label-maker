@@ -1,0 +1,37 @@
+name: Update ALS R dictionaries
+
+on:
+  push:
+    paths:
+      - config/config.json
+      - utils/r_dictionaries.py
+      - utils/config_loader.py
+      - .github/workflows/r-dictionaries.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: als-r-dictionaries-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Regenerate from the current branch, including any newer publication.
+          ref: ${{ github.ref_name }}
+      - name: Regenerate R dictionaries
+        run: python -m utils.r_dictionaries --write
+      - name: Commit an export changed by a direct repository edit
+        run: |
+          git add config/als_data_cleaning_tool_dicts.R
+          if ! git diff --cached --quiet -- config/als_data_cleaning_tool_dicts.R; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Regenerate ALS R dictionaries from catalog"
+            git push
+          fi

@@ -108,7 +108,7 @@ in `config/` are legacy snapshots that users may select from the sidebar when th
 reproduce labels from an older catalog. Sidebar selections and uploaded configs apply only to the
 current browser session and do not replace the default file.
 
-The October 2026 catalog uses Bear Creek Ranch (`BCR`, formerly `JY`), Trout Creek (`TC`, formerly `TY`),
+The current catalog uses Bear River Ranch (`BRR`, formerly `JY` and `BCR`), Trout Creek (`TC`, formerly `TY`),
 and Phippsburg names for the renamed North Hunt Creek treatments. Karey Vielle's
 name is corrected. Former names remain in `legacy_labels`; former sample-ID codes
 remain in `legacy_aliases` for the generated R dictionaries. Historical names are
@@ -124,6 +124,34 @@ An organization-owned GitHub App authenticates on the server using Streamlit Sec
 staff do not need API keys, local configuration, or GitHub accounts. The safe template
 is [.streamlit/secrets.example.toml](.streamlit/secrets.example.toml). Never commit real
 credentials. Historical and uploaded catalogs stay session-only and cannot be published.
+
+### Shared R dictionaries
+
+Every **Publish changes** operation writes `config/config.json` and the generated
+[config/als_data_cleaning_tool_dicts.R](config/als_data_cleaning_tool_dicts.R) in the
+same GitHub commit. The R script defines `location.dict`, `trt.dict`, and
+`awqp.catalog.git_blob_sha`, which identifies the exact source catalog. The GUI
+preview and download use the same generator. Inactive entries and legacy sample-ID
+aliases remain available for historical interpretation.
+
+The ALS tool can later fetch this file from this repository and keep a local
+fallback; that importer is not implemented by this change. Its other laboratory,
+analyte, unit and result dictionaries are outside this export's scope. For a fixed
+analysis version, retrieve the R file at a specific Git commit rather than a moving
+branch. To avoid drift, edit the catalog rather than the generated R file.
+
+For direct edits to the JSON or generator, the **Update ALS R dictionaries** GitHub
+Actions workflow regenerates the export in a follow-up commit if needed. Normal app
+publications already contain both files, so the workflow makes no additional commit.
+This workflow requires GitHub Actions to be enabled and repository rules to allow
+the workflow's content-write token to push. It rejects concurrent branch advances
+instead of force-pushing; rerun the workflow if a concurrent edit rejects its push.
+Until the workflow is deployed, regenerate direct local edits before pushing:
+
+```bash
+python -m utils.r_dictionaries --write
+python -m utils.r_dictionaries --check
+```
 
 ---
 

@@ -14,6 +14,7 @@ from urllib.parse import quote
 import requests
 
 from utils.config_loader import validate_catalog_entry
+from utils.r_dictionaries import R_DICTIONARY_PATH, build_als_r_dictionaries_text, catalog_json_text, git_blob_sha
 
 
 class CatalogError(Exception):
@@ -225,8 +226,11 @@ class GitHubCatalog:
         return f"/repos/{quote(s.owner, safe='')}/{quote(s.repository, safe='')}/contents/{quote(s.path, safe='/')}"
 
     def load(self) -> CatalogRevision:
+        return self._load_at_ref(self.settings.branch)
+
+    def _load_at_ref(self, ref: str) -> CatalogRevision:
         result = self._request("GET", self._contents_path(), self._installation_token(),
-                               params={"ref": self.settings.branch})
+                               params={"ref": ref})
         try:
             config = json.loads(base64.b64decode(result["content"]).decode("utf-8"))
             sha = result["sha"]
@@ -246,16 +250,51 @@ class GitHubCatalog:
             raise CatalogError("Cannot publish: " + " ".join(errors))
         if not message.strip() or len(message.strip()) > 200:
             raise CatalogError("Enter a change summary of 1 to 200 characters.")
-        # SHA is the revision the editor started with, never a freshly fetched overwrite target.
-        content = (json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
-        result = self._request("PUT", self._contents_path(), self._installation_token(), json={
-            "message": "Update AWQP catalog: " + message.strip(), "branch": self.settings.branch,
-            "sha": base.sha, "content": base64.b64encode(content).decode("ascii"),
-        })
+        content = catalog_json_text(config)
+        catalog_sha = git_blob_sha(content)
+        r_script = build_als_r_dictionaries_text(config, catalog_sha=catalog_sha)
+        token = self._installation_token()
+        repository = f"/repos/{quote(self.settings.owner, safe='')}/{quote(self.settings.repository, safe='')}"
+        branch = quote(self.settings.branch, safe="/")
+
+        # Start from the latest branch tree, preserving unrelated code changes.
+        # Read the catalog at that immutable commit and compare it with the
+        # editor's original blob SHA before constructing any new Git objects.
+        reference = self._request("GET", f"{repository}/git/ref/heads/{branch}", token)
         try:
-            sha = result["content"]["sha"]
-            if not isinstance(sha, str) or not sha:
+            parent = reference["object"]["sha"]
+            if not isinstance(parent, str) or not parent:
                 raise ValueError
         except (KeyError, TypeError, ValueError):
-            raise CatalogError("GitHub may have saved the update, but confirmation was incomplete. Check repository history before retrying.") from None
-        return CatalogRevision(json.loads(content), sha, result.get("commit", {}).get("html_url", ""))
+            raise CatalogError("GitHub did not return the branch revision. Your draft is retained.") from None
+        if self._load_at_ref(parent).sha != base.sha:
+            raise CatalogConflict("The catalog changed on GitHub. Download your draft, load the latest published catalog, and reapply your edits.")
+        commit = self._request("GET", f"{repository}/git/commits/{parent}", token)
+        try:
+            base_tree = commit["tree"]["sha"]
+            if not isinstance(base_tree, str) or not base_tree:
+                raise ValueError
+        except (KeyError, TypeError, ValueError):
+            raise CatalogError("GitHub did not return a usable repository tree. Your draft is retained.") from None
+        tree = self._request("POST", f"{repository}/git/trees", token, json={
+            "base_tree": base_tree,
+            "tree": [{"path": path, "mode": "100644", "type": "blob", "content": text}
+                     for path, text in ((self.settings.path, content), (R_DICTIONARY_PATH, r_script))],
+        })
+        tree_sha = tree.get("sha")
+        if not isinstance(tree_sha, str) or not tree_sha:
+            raise CatalogError("GitHub did not confirm the new repository tree. No branch update was requested.")
+        new_commit = self._request("POST", f"{repository}/git/commits", token, json={
+            "message": "Update AWQP catalog: " + message.strip(), "tree": tree_sha, "parents": [parent],
+        })
+        commit_sha = new_commit.get("sha")
+        if not isinstance(commit_sha, str) or not commit_sha:
+            raise CatalogError("GitHub did not confirm the new commit. No branch update was requested.")
+        # Only this final, non-forced ref update makes BOTH files visible.
+        # A concurrent branch advance rejects the update instead of losing work.
+        result = self._request("PATCH", f"{repository}/git/refs/heads/{branch}", token,
+                               json={"sha": commit_sha, "force": False})
+        if result.get("object", {}).get("sha") != commit_sha:
+            raise CatalogError("GitHub may have published the files, but confirmation was incomplete. Check repository history before retrying.")
+        url = f"https://github.com/{self.settings.owner}/{self.settings.repository}/commit/{commit_sha}"
+        return CatalogRevision(json.loads(content), catalog_sha, url)

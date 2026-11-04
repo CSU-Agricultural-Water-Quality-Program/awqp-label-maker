@@ -20,7 +20,6 @@ from utils.config_loader import (
     append_catalog_entry,
     find_cross_section_conflicts,
     get_entry_list_field,
-    get_entry_parser_tokens,
     get_location_treatment_keys,
     get_treatment_group,
     get_treatment_parent_location,
@@ -48,6 +47,7 @@ from utils.label_builder import (
 from utils.table_appender import append_uploaded_tables
 from utils.word_labels import avery_5520_docx_bytes
 from utils.github_catalog import CatalogError, GitHubCatalog, GitHubSettings
+from utils.r_dictionaries import R_DICTIONARY_PATH, build_als_r_dictionaries_text, git_blob_sha, write_repository_dictionaries
 
 
 st.set_page_config(
@@ -72,10 +72,6 @@ AWQP_LOGO_URL = (
     "AWQP_horizontalhighres.png"
 )
 LOOM_TUTORIAL_URL = "https://www.loom.com/share/5d0a7e3052ca45a8ad07c3ff3cb2a7ed"
-ALS_R_EXPORT_HEADER = """# Dictionaries for interpreting sample ID codes
-# Generated from the AWQP Label Editor.
-# Paste this text over the existing dictionaries in the ALS Data Cleaning Tool.
-"""
 
 
 def default_irr_str(event_number: str) -> str:
@@ -235,70 +231,6 @@ def format_treatment_display_label(config: dict, treatment_key: str) -> str:
     if treatment_key == "blank":
         return f"{label} (i.e., IN/OT only)"
     return format_catalog_display_label(treatment, treatment_key)
-
-
-def format_r_vector(values: list[str]) -> str:
-    quoted = ['"' + value.replace('"', '\\"') + '"' for value in values]
-    if len(quoted) == 1:
-        return quoted[0]
-    return "c(" + ", ".join(quoted) + ")"
-
-
-def build_location_dict_entries(config: dict) -> list[tuple[str, list[str]]]:
-    entries: list[tuple[str, list[str]]] = []
-    for location_key, location in config["locations"].items():
-        tokens = get_entry_parser_tokens(location)
-        for treatment_key, treatment in config["treatments"].items():
-            if treatment_key == "blank":
-                continue
-            if get_treatment_parent_location(treatment) != location_key:
-                continue
-            tokens.extend(get_entry_parser_tokens(treatment))
-        tokens = [token for token in dict.fromkeys(tokens) if token]
-        if tokens:
-            entries.append((location["label"], tokens))
-    entries.append(("Method Blank", ["Method Blank"]))
-    entries.append(("Lab Control Sample", ["Lab Control Sample"]))
-    return entries
-
-
-def build_treatment_dict_entries(config: dict) -> list[tuple[str, list[str]]]:
-    grouped_tokens: dict[str, list[str]] = defaultdict(list)
-    for treatment_key, treatment in config["treatments"].items():
-        if treatment_key == "blank":
-            continue
-        grouped_tokens[get_treatment_r_label(treatment)].extend(get_entry_parser_tokens(treatment))
-
-    entries: list[tuple[str, list[str]]] = []
-    for label, tokens in grouped_tokens.items():
-        cleaned_tokens = [token for token in dict.fromkeys(tokens) if token]
-        if label and cleaned_tokens:
-            entries.append((label, cleaned_tokens))
-    return entries
-
-
-def build_als_r_dictionaries_text(config: dict) -> str:
-    location_lines = [
-        f'  "{label}" = {format_r_vector(tokens)}'
-        for label, tokens in build_location_dict_entries(config)
-    ]
-    treatment_lines = [
-        f'  "{label}" = {format_r_vector(tokens)}'
-        for label, tokens in build_treatment_dict_entries(config)
-    ]
-
-    sections = [
-        ALS_R_EXPORT_HEADER.strip(),
-        "# Keep ARDEC numeric-free until the R parser can safely handle ARDEC 2200.",
-        "location.dict <- list(",
-        ",\n".join(location_lines),
-        ")\n",
-        "# Kerbel and AVRC STAR share analytical treatment groups even though their sample-code tokens differ.",
-        "trt.dict <- list(",
-        ",\n".join(treatment_lines),
-        ")",
-    ]
-    return "\n".join(sections)
 
 
 def get_secret_value(secret_names: tuple[str, ...], source: Mapping[str, object]) -> str:
@@ -614,6 +546,7 @@ def save_editor_catalog(config_path: Path, config: dict) -> None:
         st.session_state.catalog_draft = deepcopy(config)
     else:
         save_config(config_path, config)
+        write_repository_dictionaries(config_path)
     mark_config_export_needed()
 
 
@@ -680,7 +613,7 @@ def render_catalog_publishing() -> None:
             st.session_state.catalog_revision = published
             st.session_state.pop("catalog_draft", None)
             st.session_state.admin_export_needed = False
-            set_flash_message("success", "Catalog published to GitHub. New sessions will use this version; existing sessions can load the latest catalog.")
+            set_flash_message("success", "Catalog and ALS R dictionaries published together to GitHub. New sessions will use this version; existing sessions can load the latest catalog.")
             st.rerun()
 
 
@@ -1041,17 +974,22 @@ def render_catalog_editor(
 
 
 def render_als_dictionary_export() -> None:
-    r_dictionary_text = build_als_r_dictionaries_text(CONFIG)
+    source_sha = None
+    if "custom_config" not in st.session_state and "catalog_draft" not in st.session_state:
+        source_sha = (st.session_state.catalog_revision.sha if GITHUB_SETTINGS is not None
+                      else git_blob_sha(CONFIG_PATH.read_text(encoding="utf-8")))
+    r_dictionary_text = build_als_r_dictionaries_text(CONFIG, catalog_sha=source_sha)
     st.subheader("ALS Data Cleaning Tool Dictionaries")
     st.markdown(
         """
-        Use this when labels, locations, or treatments change in the Label Editor.
+        Publishing catalog changes also updates the shared R dictionary file automatically.
+        The text below and the optional download use the active session catalog, including saved drafts.
 
-        1. Copy the R text below.
-        2. Paste it over the existing `location.dict` and `trt.dict` objects in the ALS Data Cleaning Tool.
-        3. Save that R script before running the cleaning workflow so both tools stay compatible.
+        Until the ALS tool's automatic importer is implemented, copy or download this text
+        to replace its existing `location.dict` and `trt.dict` definitions.
         """
     )
+    st.caption(f"Published R dictionary file: {R_DICTIONARY_PATH}. Historical and draft previews do not replace that file.")
     st.text_area(
         "R dictionary text to paste into the ALS Data Cleaning Tool",
         value=r_dictionary_text,

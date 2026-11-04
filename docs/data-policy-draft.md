@@ -101,7 +101,7 @@ These are the active locations currently represented in [config/config.json](C:/
 | `FF` | `Fruita F` | Explicit child treatments. |
 | `SC` | `Stagecoach` | Explicit child treatments only; blank disabled. |
 | `NHC` | `North Hunt Creek` | Explicit child treatments only; blank disabled. |
-| `BCR` | `Bear Creek Ranch` | Explicit child treatments only; blank disabled. Former code `JY` retained as a legacy alias. |
+| `BRR` | `Bear River Ranch` | Explicit child treatments only; blank disabled. Former codes `JY` and `BCR` retained as legacy aliases. |
 | `TC` | `Trout Creek` | Former code `TY` retained as a legacy alias. |
 | `YTWO` | `Yampa 2` | Standalone location for now. |
 | `YJ` | `Yellow Jacket` | No explicit child treatments currently. |
@@ -238,13 +238,13 @@ These are the active locations currently represented in [config/config.json](C:/
   - `ELVCON` / `Phippsburg Yampa River Post-Confluence`
   - `KAR` / `Karey Vielle Ranch Inflow`
 
-### Bear Creek Ranch
+### Bear River Ranch
 
-- Canonical location ID: `BCR`; internal parent-location key: `JY`.
-- Legacy location ID: `JY`.
+- Canonical location ID: `BRR`; internal parent-location key: `JY`.
+- Legacy location IDs: `JY` and `BCR`.
 - Canonical treatments:
-  - `JYN` / `Bear Creek Ranch Inflow`
-  - `SEEP` / `Bear Creek Seepage Face`
+  - `JYN` / `Bear River Ranch Inflow`
+  - `SEEP` / `Bear River Seepage Face`
 
 ### Trout Creek
 
@@ -326,7 +326,7 @@ These items were open earlier and are now settled in the current implementation:
 - active catalog format is JSON, not YAML
 - Stagecoach ISCO token is `SCISC`
 - `Yampa 2` location token is `YTWO`
-- `Bear Creek Ranch Inflow` treatment token remains `JYN`; the former Jay Whaley name is retained in `legacy_labels`
+- `Bear River Ranch Inflow` treatment token remains `JYN`; the former Jay Whaley name is retained in `legacy_labels`
 - `North Sand Creek` is removed from the active canonical catalog
 - `ARDEC South - Conv` and `ARDEC South - Org` are removed from the active canonical catalog
 - `ARDEC` remains numeric-free for now

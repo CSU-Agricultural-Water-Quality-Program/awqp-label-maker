@@ -1,7 +1,10 @@
 # Shared catalog publishing: administrator setup
 
 The application and `config/config.json` remain in this repository. Editors save
-session drafts and explicitly publish them to GitHub. New sessions load the
+session drafts and explicitly publish them to GitHub. Each publication commits
+the JSON catalog and `config/als_data_cleaning_tool_dicts.R` together in one branch
+update. Both files remain at the previous revision if the update is rejected.
+The R script records its source catalog's Git blob SHA. New sessions load the
 published catalog; existing sessions retain their current revision until they
 choose **Load latest shared catalog**. Editing is blocked while a batch contains
 sample groups. Historical/uploaded catalogs cannot be published directly.
@@ -93,7 +96,9 @@ Use a controlled edit and restore it afterward:
 1. Open the app in two independent browser sessions and note each catalog revision.
 2. Unlock Label Editor in session A, save a small draft, and confirm it is not yet
    visible in session B. Review the saved changes and provide a change summary.
-3. Click **Publish changes** and confirm the commit in GitHub history.
+3. Click **Publish changes** and confirm that one GitHub commit contains the JSON
+   change and its generated R dictionaries. Metadata in the R file must identify
+   that commit's `config/config.json` blob SHA.
 4. Open a fresh session and confirm it loads the change. In session B, explicitly
    load the latest shared catalog and confirm the same result.
 5. Confirm a batch is not silently changed by another user's publication, and
@@ -114,8 +119,16 @@ Give at least two AWQP maintainers access to manage the GitHub App and Streamlit
 deployment. Document private-key replacement and catalog restoration. GitHub
 commits identify the integration; a shared editor password does not identify the
 individual person who edited. Change summaries provide context, not verified
-personal attribution. SharePoint copies and ALS R dictionary updates remain
-manual in this change.
+personal attribution. SharePoint copies remain manual. The shared R dictionary
+file is automatic; fetching it and retaining an offline fallback in the ALS tool
+requires a separate ALS-side change.
+
+The existing App's **Contents: Read and write** permission also covers the Git
+tree, commit, and reference operations used for joint publication. No new App
+credential fields or permissions are needed. Repository protections still apply.
+For manual pushes that change the JSON or generator, the included **Update ALS R
+dictionaries** Actions workflow regenerates an outdated export in a follow-up
+commit. GitHub Actions must be enabled and allowed to push under repository rules.
 
 ## Local verification
 

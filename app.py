@@ -1348,15 +1348,120 @@ def render_admin_page(config: dict, config_path: Path) -> None:
         render_als_dictionary_export()
 
 
-def render_guide() -> None:
+def render_id_schema(config: dict) -> None:
+    st.subheader("How to read a sample ID")
+    st.code("Location-[Treatment]-Event number-[Event type]-Method-Analyte-[Duplicate]", language=None)
+    st.markdown(
+        "Read the ID from left to right. Hyphens separate components. Components in "
+        "square brackets are optional; omit both the component and its hyphen when it "
+        "does not apply. The brackets themselves are never printed."
+    )
+    st.table(pd.DataFrame([
+        {"Component": "Location", "Meaning": "Site where the sample was collected.", "Example": "K = Kerbel"},
+        {"Component": "Treatment (optional)", "Meaning": "Treatment, plot, or sampling point within the location.", "Example": "CT2 = CT2 at Kerbel"},
+        {"Component": "Event number", "Meaning": "Sampling event identifier. Storms use S1, S2, etc.; other events retain the leading zero (01, 02, etc.).", "Example": "01 = first non-storm event; S1 = first storm"},
+        {"Component": "Event type (optional)", "Meaning": "Inflow or outflow. Point samples omit this component.", "Example": "IN = inflow; OT = outflow"},
+        {"Component": "Method", "Meaning": "How the sample was collected.", "Example": "ISC = ISCO; LC = low-cost sampler; GB = grab; GBH = hourly grab"},
+        {"Component": "Analyte", "Meaning": "Numeric code for the selected analysis or analysis suite, not the event number or ALS analyses letter code.", "Example": "4 = TSS; 2 = TKN / TP"},
+        {"Component": "Duplicate (optional)", "Meaning": "Field-duplicate marker. The original sample has no marker.", "Example": "D = field duplicate; Z also occurs in the key"},
+    ]), border="horizontal")
+    st.markdown(
+        """
+        **Worked examples**
+
+        - `K-CT2-01-OT-ISC-4`: Kerbel, CT2, first non-storm event, outflow, ISCO sample, TSS bottle.
+        - `K-CT2-01-OT-ISC-4-D`: the matching field duplicate.
+        - `UYM-01-IN-GB-1`: Upper Yampa, no treatment, first non-storm event, inflow, grab sample, analyte code 1.
+        - `K-CT2-S1-OT-LC-4`: Kerbel, CT2, first storm, outflow, low-cost sampler, TSS bottle.
+
+        **When components are omitted**
+
+        `NHC-ELVHUN-01-GB-4` identifies North Hunt Creek, the Elvis Hunt Creek sampling point,
+        event 01, a grab sample, and TSS. Point sampling contributes no event-type code,
+        and an original sample contributes no duplicate code. A location without a treatment
+        uses `Location-Event number-Method-Analyte` for an original point sample.
+
+        **Lab blanks**
+
+        Lab blanks use a separate format: `BK-Location-Event number-Analyte`.
+        For example, `BK-K-01-4` identifies a deionized-water lab blank associated with Kerbel,
+        event 01, and the TSS analysis. It has no treatment, event-type, method, or duplicate
+        component. Select **Include lab blank rows** in the sidebar to generate blank rows.
+
+        **Other information on the label**
+
+        Preservative text such as `Sulfuric` or `Nitric` appears on a separate line below
+        the ID when configured for that analyte. It is not an ID component. Collection date,
+        `Irr/Str`, bottle volume, and ALS analyses letter codes are separate output fields.
+        Keep the collection date with the ID when identifying samples across events or years.
+        The current builder adds `D` when **Include field duplicate** is checked.
+        """
+    )
+    st.caption(
+        'Schema source: AWQP Water Processing ID Key_2026.xlsx, "New Key (2026)", '
+        'A30:H51. Examples above use repository catalog codes. The workbook example '
+        '`AV-CT2-01-OT-ISC-4` uses an earlier treatment code; the repository catalog '
+        'uses `AV-AVCT2-01-OT-ISC-4`. Use the active catalog reference below for your session.'
+    )
+
+    with st.expander("Location and treatment codes"):
+        st.caption(
+            "Codes and names reflect the active session catalog. Legacy codes identify "
+            "older samples; new labels use the current ID. Inactive entries are retained for reference."
+        )
+        for section, title in (("locations", "Locations"), ("treatments", "Treatments and sampling points")):
+            st.markdown(f"**{title}**")
+            records = []
+            for entry in config[section].values():
+                record = {"ID": entry["id"] or "(omitted)", "Meaning": entry["label"]}
+                if section == "treatments":
+                    parent = get_treatment_parent_location(entry)
+                    location = config["locations"].get(parent, {})
+                    record["Location"] = location.get("id", "")
+                record["Status"] = "Active" if is_catalog_entry_active(entry) else "Inactive"
+                record["Legacy codes"] = serialize_list_field(get_entry_list_field(entry, "legacy_aliases"))
+                records.append(record)
+            st.dataframe(pd.DataFrame(records), hide_index=True, width="stretch")
+
+    with st.expander("Analyte codes and bottle details"):
+        st.caption(
+            "Use the selected analysis to interpret the code. Code 1 has more than one "
+            "configured suite. ALS letter codes and preservative text are separate from the sample ID."
+        )
+        st.dataframe(pd.DataFrame([
+            {
+                "ID": entry["id"],
+                "Analysis / suite": entry["label"],
+                "ALS analyses code": entry["analyses_code"],
+                "Preservative": entry["preserved"],
+                "Volume (mL)": entry["volume_ml"],
+                "Label second line": entry.get("label_suffix", ""),
+            }
+            for entry in config["analytes"].values()
+        ]), hide_index=True, width="stretch")
+
+    with st.expander("Event, method, and duplicate codes"):
+        records = [
+            {"Component": title, "ID": entry["id"] or "(omitted)", "Meaning": entry["label"]}
+            for section, title in (("event_types", "Event type"), ("sample_methods", "Method"), ("duplicates", "Duplicate"))
+            for entry in config[section].values()
+        ]
+        st.table(pd.DataFrame(records), border="horizontal")
+        st.markdown("**Event numbers available in this session:** " + ", ".join(f"`{number}`" for number in config["event_numbers"]))
+
+
+def render_guide(config: dict) -> None:
     st.header("Guide")
-    guide_tab_labels = ["Label Builder", "Season List Builder", "Label Editor"]
+    guide_tab_labels = ["Sample ID Key", "Label Builder", "Season List Builder", "Label Editor"]
     guide_focus = st.session_state.pop("guide_focus", "")
     if guide_focus in guide_tab_labels:
         ordered_guide_tabs = [guide_focus] + [label for label in guide_tab_labels if label != guide_focus]
     else:
         ordered_guide_tabs = guide_tab_labels
     guide_tabs = dict(zip(ordered_guide_tabs, st.tabs(ordered_guide_tabs)))
+
+    with guide_tabs["Sample ID Key"]:
+        render_id_schema(config)
 
     with guide_tabs["Label Builder"]:
         st.markdown(
@@ -1641,7 +1746,7 @@ with st.sidebar:
     render_config_version_selector()
 
 if page == "Guide":
-    render_guide()
+    render_guide(CONFIG)
 elif page == "Season List Builder":
     render_season_list_builder()
 elif page == "Label Editor":

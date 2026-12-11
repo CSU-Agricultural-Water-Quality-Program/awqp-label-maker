@@ -454,7 +454,8 @@
       "label": "Stagecoach In",
       "parent_location": "SC",
       "legacy_aliases": [
-        "SB-SCI"
+        "SB-SCI",
+        "SC-SCI"
       ],
       "r_label": "Stagecoach In"
     },
@@ -463,7 +464,8 @@
       "label": "Stagecoach Above",
       "parent_location": "SC",
       "legacy_aliases": [
-        "SB-SCA"
+        "SB-SCA",
+        "SC-SCA"
       ],
       "r_label": "Stagecoach Above"
     },
@@ -472,7 +474,8 @@
       "label": "Stagecoach Dam Outflow",
       "parent_location": "SC",
       "legacy_aliases": [
-        "SB-SCO"
+        "SB-SCO",
+        "SC-SCO"
       ],
       "r_label": "Stagecoach Dam Outflow"
     },
@@ -481,7 +484,8 @@
       "label": "The Ranch",
       "parent_location": "SC",
       "legacy_aliases": [
-        "SB-TR"
+        "SB-TR",
+        "SC-TR"
       ],
       "r_label": "The Ranch"
     },
@@ -490,7 +494,8 @@
       "label": "Morrison Creek",
       "parent_location": "SC",
       "legacy_aliases": [
-        "SB-MOR"
+        "SB-MOR",
+        "SC-MOR"
       ],
       "r_label": "Morrison Creek"
     },

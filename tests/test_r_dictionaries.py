@@ -44,6 +44,22 @@ class RDictionaryTests(unittest.TestCase):
         self.assertNotIn("Bear Creek Ranch", locations)
         self.assertNotIn("Bear Creek Ranch Inflow", dict(build_treatment_dict_entries(self.catalog)))
 
+    def test_stagecoach_exports_full_prefixes_and_standalone_legacy_isco_codes(self):
+        stagecoach = dict(build_location_dict_entries(self.catalog))["Stagecoach"]
+        treatments = dict(build_treatment_dict_entries(self.catalog))
+        for code, label in (
+            ("SCI", "Stagecoach In"),
+            ("SCA", "Stagecoach Above"),
+            ("SCO", "Stagecoach Dam Outflow"),
+            ("TR", "The Ranch"),
+            ("MOR", "Morrison Creek"),
+        ):
+            with self.subTest(code=code):
+                aliases = {code, f"SC-{code}", f"SB-{code}"}
+                self.assertTrue(aliases.issubset(stagecoach))
+                self.assertTrue(aliases.issubset(treatments[label]))
+        self.assertEqual(set(treatments["Stagecoach ISCO"]), {"SCISC", "SC", "SB"})
+
     def test_renames_use_current_name_and_keep_legacy_codes(self):
         catalog = deepcopy(self.catalog)
         catalog["locations"]["JY"]["label"] = 'Renamed "Ranch" \\ North'

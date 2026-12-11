@@ -226,6 +226,16 @@ These are the active locations currently represented in [config/config.json](C:/
   - `SB-MOR` -> `MOR`
   - `SB-TR` -> `TR`
 
+The label format for new Stagecoach samples is `SC-<treatment>-…`. The leading
+`SC` is the site when a treatment follows it. Keep the full prefixes
+`SC-SCA`, `SC-SCI`, `SC-SCO`, `SC-MOR`, and `SC-TR` as parser aliases on
+their respective treatments in the shared catalog. The R export includes each
+prefix under both the Stagecoach location and the corresponding treatment. This
+lets the full prefix take precedence over the historical standalone `SC` alias
+for Stagecoach ISCO. Keep `SCISC` as the canonical ISCO treatment code and keep
+`SC` and `SB` as standalone legacy aliases. When adding a Stagecoach treatment,
+add its full `SC-<treatment>` parser alias and verify the generated R dictionary.
+
 ### North Hunt Creek
 
 - Parent location: `NHC`
